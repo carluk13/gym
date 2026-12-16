@@ -636,19 +636,23 @@ html body.sheet-open .chrome,html body.sheet-open.scrolled .navbar{background:va
   :root{--ease-smooth:cubic-bezier(.25,.95,.35,1);--ease-snappy:cubic-bezier(.25,1,.3,1.06);--ease-roll:cubic-bezier(.25,.45,.3,1)}
 }
 
-/* press feedback (SPEC 3.2): 60 ms delay so a scroll that starts on a control does not flash it.
-   Opt in: .tap (scale .97), .tap-round (.92), .row-tap (highlight overlay, no scale). Shared controls opt in below */
-.tap,.btn-primary,.btn,.btn2,.btn-small,.btn-quiet,.btn-danger,.card.tap,.fchip,.rest-btn,.wk-left,.nb-back{
-  transition:transform var(--d-press-out) var(--ease-smooth)}
-.tap:active,.btn-primary:active,.btn:active,.btn2:active,.btn-small:active,.btn-quiet:active,.btn-danger:active,.fchip:active,.rest-btn:active,.wk-left:active,.nb-back:active{
-  transform:scale(.97);transition:transform var(--d-press-in) var(--ease-in-press) var(--d-press-delay)}
-.tap-round,.rbtn,.icon-btn,.mini-step button,.check{transition:transform var(--d-press-out) var(--ease-smooth)}
-.tap-round:active,.rbtn:active,.icon-btn:active,.mini-step button:active,.check:active{transform:scale(.92);transition:transform var(--d-press-in) var(--ease-in-press) var(--d-press-delay)}
-.btn-primary:active::after{opacity:1;transition:opacity 60ms linear var(--d-press-delay)}
-.row-tap,a.row,button.row,.srow,.disc-btn.row-tap{position:relative}
-.row-tap::after,a.row::after,button.row::after,button.srow::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--press);opacity:0;
-  transition:opacity 250ms ease-out;pointer-events:none}
-.row-tap:active::after,a.row:active::after,button.row:active::after,button.srow:active::after{opacity:1;transition:opacity 60ms linear var(--d-press-delay)}
+/* press feedback (v12, sustituye a SPEC 3.2): la pone el bloque PRESS_SEL de app.js con la clase [data-down], no :active.
+   Pulsar: se hunde en 90 ms sin retraso visible (si el dedo se queda, entra a los 45 ms; si suelta antes, se ve igual
+   un instante). Soltar: vuelve con un muelle con un pelín de rebote. Si el dedo arrastra (scroll), se cancela sin
+   rebote. Un solo sistema para toda la app: .tap (.965), .tap-round (.9), filas con capa de pulsado */
+.tap,.btn-primary,.btn,.btn2,.btn-small,.btn-quiet,.btn-danger,.card.tap,.fchip,.rest-btn,.wk-left,.nb-back,.w-skip,.w-tool,.w-ssb-x,.w-bh-go,.w-tx{
+  transition:transform 460ms var(--ease-snappy)}
+.tap-round,.rbtn,.icon-btn,.mini-step button,.check{transition:transform 460ms var(--ease-snappy)}
+[data-down].tap,[data-down].btn-primary,[data-down].btn,[data-down].btn2,[data-down].btn-small,[data-down].btn-quiet,[data-down].btn-danger,[data-down].fchip,[data-down].rest-btn,
+[data-down].wk-left,[data-down].nb-back,[data-down].w-skip,[data-down].w-tool,[data-down].w-ssb-x,[data-down].w-bh-go{transform:scale(.965);transition:transform 90ms var(--ease-in-press)}
+[data-down].w-tx,[data-down].card.tap{transform:scale(.982);transition:transform 90ms var(--ease-in-press)}
+[data-down].tap-round,[data-down].rbtn,[data-down].icon-btn,.mini-step button[data-down],[data-down].check{transform:scale(.9);transition:transform 90ms var(--ease-in-press)}
+[data-up]{transition:transform 140ms ease-out!important}
+.btn-primary[data-down]::after{opacity:1;transition:opacity 60ms linear}
+.row-tap,a.row,button.row,.srow,.disc-btn.row-tap,.w-tx{position:relative}
+.row-tap::after,a.row::after,button.row::after,button.srow::after,.w-tx::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--press);opacity:0;
+  transition:opacity 320ms ease-out;pointer-events:none}
+.row-tap[data-down]::after,a.row[data-down]::after,button.row[data-down]::after,button.srow[data-down]::after,.w-tx[data-down]::after{opacity:1;transition:opacity 60ms linear}
 
 /* controls that slide (SPEC 3.10) */
 .tpill,.seg-th{transition:transform var(--d-pill) var(--ease-snappy);will-change:transform}
@@ -768,8 +772,9 @@ html.solid .chrome,html.solid .sheet-panel,html.solid.scrolled .navbar,html.soli
   .rest,.rest.on{transform:none;opacity:0;transition:opacity 200ms linear}
   .rest.on{opacity:1}
   .rest.done,.rest.done .rest-in{animation:none}
-  .tap:active,.tap-round:active,.btn-primary:active,.btn:active,.btn2:active,.btn-small:active,.btn-quiet:active,.btn-danger:active,.fchip:active,
-  .rest-btn:active,.rbtn:active,.icon-btn:active,.mini-step button:active,.check:active,.wk-left:active,.nb-back:active{transform:none;opacity:.6;transition-delay:0ms}
+  [data-down].tap,[data-down].tap-round,[data-down].btn-primary,[data-down].btn,[data-down].btn2,[data-down].btn-small,[data-down].btn-quiet,[data-down].btn-danger,[data-down].fchip,
+  [data-down].rest-btn,[data-down].rbtn,[data-down].icon-btn,.mini-step button[data-down],[data-down].check,[data-down].wk-left,[data-down].nb-back,[data-down].w-skip,
+  [data-down].w-tool,[data-down].w-ssb-x,[data-down].w-bh-go,[data-down].w-tx,[data-down].card.tap{transform:none;opacity:.6;transition:opacity 60ms linear}
   .disclose>.inner>*{transform:none}
   .stagger.first>*{animation:none!important}
   .roll .strip{transition:none}
@@ -1041,7 +1046,6 @@ html.solid .chrome,html.solid .sheet-panel,html.solid.scrolled .navbar,html.soli
 .w-lt{display:inline-flex;align-items:center;gap:8px;font:600 var(--fs-callout)/var(--lh-callout) var(--font-ui);color:var(--ink-2);white-space:nowrap}
 .w-skip{margin-left:auto;margin-right:-10px;min-height:var(--tap);padding:0 10px;border-radius:22px;font:600 var(--fs-callout)/1 var(--font-ui);color:var(--ink);
   transition:opacity 200ms ease-out,transform var(--d-press-out) var(--ease-smooth)}
-.w-skip:active{transform:scale(.97);transition:transform var(--d-press-in) var(--ease-in-press) var(--d-press-delay)}
 .w-skip.is-hid{opacity:0;pointer-events:none}
 
 /* big numbers: two columns, the value centred in each (its layers stack: wSwap) */
@@ -1186,7 +1190,6 @@ body.w-seq .wk-meter i{transition-delay:150ms}
   .w-srw,.w-gx{transition:none}
   .w-gx-in>*{transition:opacity 150ms linear}
   .w-pvr .chev{transition:none}
-  .w-skip:active{transform:none;opacity:.6}
 }
 
 /* =====================================================================
@@ -1272,8 +1275,7 @@ body.w-seq .wk-meter i{transition-delay:150ms}
 @keyframes wFade{from{opacity:0}to{opacity:1}}
 /* v11: superserie, Trucos y Vídeo */
 .w-tools{display:flex;gap:8px;margin-top:10px}
-.w-tool{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--sep);background:rgba(255,255,255,.55);color:var(--ink);font:600 var(--fs-footnote)/1 var(--font-ui);text-decoration:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:transform .18s ease,opacity .18s ease}
-.w-tool:active{transform:scale(.96)}
+.w-tool{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--sep);background:rgba(255,255,255,.55);color:var(--ink);font:600 var(--fs-footnote)/1 var(--font-ui);text-decoration:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:opacity .18s ease}
 .w-tool svg{width:17px;height:17px}
 .w-tool.is-open{background:rgba(255,255,255,.85)}
 .dark .w-tool{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)}
@@ -1301,8 +1303,7 @@ body.w-seq .wk-meter i{transition-delay:150ms}
 .w-ssb-h span{white-space:nowrap}
 .w-ssb-h b{margin-left:auto;white-space:nowrap;padding:2px 8px;border-radius:10px;background:var(--dc);color:#0d1020;font-weight:700}
 .w-ssb-r{display:grid;gap:10px;margin-top:12px}
-.w-ssb-x{position:relative;display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border-radius:12px;border:1px solid var(--sep);color:var(--ink);text-decoration:none;opacity:.72;transition:transform .18s ease,opacity .18s ease}
-.w-ssb-x:active{transform:scale(.97)}
+.w-ssb-x{position:relative;display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border-radius:12px;border:1px solid var(--sep);color:var(--ink);text-decoration:none;opacity:.72;transition:opacity .18s ease}
 .w-ssb-x.is-cur{opacity:1;border-color:var(--dc);box-shadow:inset 0 0 0 1px var(--dc);background:rgba(255,255,255,.6)}
 .dark .w-ssb-x.is-cur{background:rgba(255,255,255,.08)}
 .w-ssb-x > :nth-child(2){flex:none;width:34px;height:34px;border-radius:8px}
@@ -1321,9 +1322,8 @@ body.w-seq .wk-meter i{transition-delay:150ms}
 .w-bh-st{display:grid;gap:2px;text-align:right;font:400 var(--fs-footnote)/var(--lh-footnote) var(--font-ui);color:var(--ink-2)}
 .w-bh-st b{font-weight:700;color:var(--ink)}
 .w-bh-bar{height:8px;margin:14px 0 12px;border-radius:4px;background:var(--sep);overflow:hidden}
-.w-bh-bar i{display:block;height:100%;border-radius:4px;background:var(--dc);transform-origin:left center;animation:wBarIn .8s cubic-bezier(.2,.8,.2,1) both}
-.w-bh-go{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:2px;padding:12px 14px;border-radius:16px;background:var(--dc);color:#0d1020;text-decoration:none;transition:transform .16s ease}
-.w-bh-go:active{transform:scale(.98)}
+.w-bh-bar i{display:block;height:100%;border-radius:4px;background:var(--dc);transform-origin:left center;transition:transform 700ms var(--ease-smooth)}
+.w-bh-go{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:2px;padding:12px 14px;border-radius:16px;background:var(--dc);color:#0d1020;text-decoration:none}
 .w-bh-gl{grid-column:1;font:600 var(--fs-footnote)/1.2 var(--font-ui);opacity:.78}
 .w-bh-gt{grid-column:1;font:700 var(--fs-headline, 17px)/1.25 var(--font-ui)}
 .w-bh-gc{grid-column:2;grid-row:1 / 3}
@@ -1331,7 +1331,8 @@ body.w-seq .wk-meter i{transition-delay:150ms}
 .w-bh-done{display:flex;align-items:center;gap:8px;font:600 var(--fs-callout)/var(--lh-callout) var(--font-ui);color:var(--ink)}
 .w-bh-done svg{flex:none;width:20px;height:20px}
 .w-tl{position:relative;margin:var(--s3) 0 0;padding:0;list-style:none}
-.w-tb{position:relative;padding-left:42px;margin-bottom:14px;animation:wTbIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k) * 45ms)}
+.w-tb{position:relative;padding-left:42px;margin-bottom:14px}
+.w-tl.is-in .w-tb{animation:wTbIn 520ms var(--ease-smooth) both;animation-delay:calc(min(var(--k), 6) * 40ms)}
 .w-tb::before{content:"";position:absolute;left:14px;top:40px;bottom:-14px;width:2px;border-radius:1px;background:var(--sep)}
 .w-tb:last-child::before{display:none}
 .w-tb.is-done::before{background:var(--dc)}
@@ -1339,7 +1340,7 @@ body.w-seq .wk-meter i{transition-delay:150ms}
 .w-tb-n svg{width:15px;height:15px}
 .w-tb.is-done .w-tb-n{border-color:var(--dc);background:var(--dc);color:#0d1020}
 .w-tb.is-cur .w-tb-n{border-color:var(--dc);color:var(--ink)}
-.w-tb.is-cur .w-tb-n::after{content:"";position:absolute;inset:-7px;z-index:-1;border-radius:50%;background:var(--dc);opacity:.24;animation:wTbPulse .9s cubic-bezier(.2,.8,.2,1) .25s both}
+.w-tb.is-cur .w-tb-n::after{content:"";position:absolute;inset:-7px;z-index:-1;border-radius:50%;background:var(--dc);opacity:.24;}
 .w-tb-c{padding:6px}
 .w-tb.is-cur .w-tb-c{box-shadow:inset 0 0 0 1.5px var(--dc),var(--hi),var(--shadow)}
 .w-tb.is-done .w-tb-c{opacity:.6}
@@ -1348,8 +1349,7 @@ body.w-seq .wk-meter i{transition-delay:150ms}
 .w-tb-h b{margin-left:auto;padding:2px 8px;border-radius:10px;background:var(--dc);color:#0d1020;font-weight:700;white-space:nowrap}
 .w-tb-sw{position:relative;z-index:1;display:flex;justify-content:center;height:0}
 .w-tb-sw svg{width:20px;height:20px;margin-top:-10px;padding:3px;border-radius:10px;background:var(--flat);color:var(--ink-2);transform:rotate(90deg);box-shadow:0 0 0 1px var(--sep)}
-.w-tx{position:relative;display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;color:var(--ink);text-decoration:none;transition:transform .16s ease}
-.w-tx:active{transform:scale(.98)}
+.w-tx{position:relative;display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;color:var(--ink);text-decoration:none}
 .w-tx.is-go{background:rgba(255,255,255,.6)}
 .dark .w-tx.is-go{background:rgba(255,255,255,.08)}
 .w-tx > .thumb{flex:none;width:48px;height:48px;border-radius:12px}
@@ -1360,10 +1360,8 @@ body.w-seq .wk-meter i{transition-delay:150ms}
 .w-tx-s .w-ok svg{width:14px;height:14px;margin-right:3px;vertical-align:-2px;color:var(--ink)}
 .w-tx .w-dots{flex:none;margin-right:2px}
 .w-tx-l{position:absolute;left:3px;top:3px;z-index:1;padding:1px 5px;border-radius:7px;background:var(--dc);color:#0d1020;font:700 10px/1.2 var(--font-ui)}
-@keyframes wTbIn{from{opacity:0;transform:translateY(12px)}}
-@keyframes wBarIn{from{transform:scaleX(0)}}
-@keyframes wTbPulse{from{opacity:.5;transform:scale(.6)}}
-@media (prefers-reduced-motion:reduce){.w-tb,.w-bh-bar i,.w-tb.is-cur .w-tb-n::after{animation:none}}
+@keyframes wTbIn{from{opacity:0;transform:translateY(16px)}}
+@media (prefers-reduced-motion:reduce){.w-tl.is-in .w-tb{animation:none}.w-bh-bar i{transition:none}}
 
 /* ---- ui/30-results.css ---- */
 /* ui/30-results.css · Entrenar (.scr-home), Resumen (.scr-summary), Progreso (.scr-progress), Detalle (.scr-detail).
@@ -1626,7 +1624,7 @@ body.w-seq .wk-meter i{transition-delay:150ms}
 .rt-add-ic{display:grid;place-items:center;width:56px;height:42px;border-radius:var(--r-thumb);background:var(--fill-2);color:var(--ink)}
 .rt-add-ic svg{width:22px;height:22px}
 .rt-add::after{content:"";position:absolute;inset:0;background:var(--press);opacity:0;pointer-events:none;transition:opacity 250ms ease-out}
-.rt-add:active::after{opacity:1;transition:opacity 60ms linear var(--d-press-delay)}
+.rt-add[data-down]::after{opacity:1;transition:opacity 60ms linear}
 
 /* "Ordenar": rows without photo, Subir and Bajar (44 px, filled) and a 44 px drag handle; only the handle captures
    the finger (touch-action none), the rest of the row still scrolls the page */
@@ -5364,8 +5362,46 @@ Object.keys(ON).forEach(function (type) {
   });
 });
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
-/* iOS solo aplica :active (la respuesta al pulsar de app.css) si hay un oyente de touchstart */
+/* iOS solo aplica :active si hay un oyente de touchstart (lo usan aún algunas reglas sueltas) */
 document.addEventListener('touchstart', function () {}, { passive: true });
+/* v12: respuesta al pulsar, como en una app nativa (las reglas [data-down] de app.css; un atributo y no una clase,
+   porque hay código que reescribe className al tocar). Si el dedo se queda, el botón se
+   hunde a los 45 ms (así un scroll que empieza encima no lo hace parpadear); si suelta antes, se hunde al soltar y se
+   ve al menos 100 ms; luego vuelve con muelle. Si el dedo se mueve más de 8 px o el navegador cancela (scroll), vuelve
+   rápido y sin rebote */
+var PRESS_SEL = '.tap,.tap-round,.btn-primary,.btn,.btn2,.btn-small,.btn-quiet,.btn-danger,.fchip,.rest-btn,.wk-left,.nb-back,.rbtn,.icon-btn,' +
+  '.mini-step button,.check,.row-tap,a.row,button.row,button.srow,.w-skip,.w-tool,.w-ssb-x,.w-bh-go,.w-tx,.rt-add';
+var PX = null;
+function pressOff(p, quick) {
+  if (!p) return;
+  clearTimeout(p.t);
+  var el = p.el, go = function () { el.removeAttribute('data-down'); if (quick) { el.setAttribute('data-up', ''); setTimeout(function () { el.removeAttribute('data-up'); }, 160); } };
+  if (quick || !p.on) { if (p.on) go(); return; }
+  var left = 100 - (wNowSafe() - p.at);
+  if (left > 0) setTimeout(go, left); else go();
+}
+function wNowSafe() { try { return performance.now(); } catch (e) { return Date.now(); } }
+document.addEventListener('pointerdown', function (ev) {
+  if (ev.button > 0 || ev.isPrimary === false) return;
+  var el = ev.target && ev.target.closest ? ev.target.closest(PRESS_SEL) : null;
+  if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+  if (PX) pressOff(PX, true);
+  var p = PX = { el: el, x: ev.clientX, y: ev.clientY, id: ev.pointerId, on: false, at: 0, t: 0 };
+  var down = function (now) { if (!now && PX !== p) return; p.on = true; p.at = wNowSafe(); el.removeAttribute('data-up'); el.setAttribute('data-down', ''); };
+  if (ev.pointerType === 'touch') p.t = setTimeout(down, 45); else down();
+  p.down = down;
+}, true);
+document.addEventListener('pointermove', function (ev) {
+  var p = PX; if (!p || ev.pointerId !== p.id) return;
+  if (Math.abs(ev.clientX - p.x) > 8 || Math.abs(ev.clientY - p.y) > 8) { PX = null; pressOff(p, true); }
+}, true);
+document.addEventListener('pointerup', function (ev) {
+  var p = PX; if (!p || ev.pointerId !== p.id) return;
+  PX = null;
+  if (!p.on) { clearTimeout(p.t); p.down(true); }
+  pressOff(p, false);
+}, true);
+document.addEventListener('pointercancel', function () { var p = PX; PX = null; pressOff(p, true); }, true);
 /* Tocar la pestaña en la que ya estás sube al principio, como en iOS */
 document.addEventListener('click', function (ev) {
   var a = ev.target && ev.target.closest ? ev.target.closest('#tabs a') : null;
@@ -6469,7 +6505,7 @@ function wBoard() {
       '<span class="w-tx-b"><span class="w-tx-t">' + esc(e.n || exName(it.ex)) + '</span><span class="w-tx-s">' + st + '</span></span>' + wDots(it) + '</a>';
   };
   if (!a.items.length) h += emptyNote('Este entreno aún no tiene ejercicios.');
-  else h += '<ol class="w-tl" style="--dc:' + esc(d.c || 'var(--ink)') + '">' + bl.map(function (b, n) {
+  else h += '<ol class="w-tl' + (firstVisit('wboard.' + (a.t0 || a.day)) ? ' is-in' : '') + '" style="--dc:' + esc(d.c || 'var(--ink)') + '">' + bl.map(function (b, n) {
     var ss = b.length > 1, x = ss ? wSsRound(b[0], b[1]) : null, stt = bDone[n] ? 'is-done' : n === cur ? 'is-cur' : 'is-next';
     var tag = ss ? '<p class="w-tb-h">' + I.swap2 + '<span>Superserie</span><b>' + esc(nb(x.fin ? 'hecha' : 'vuelta ' + x.r + ' de ' + x.t)) + '</b></p>' : '';
     return '<li class="w-tb ' + stt + (ss ? ' is-ss' : '') + '" style="--k:' + n + '"><span class="w-tb-n" aria-hidden="true">' + (bDone[n] ? I.check : n + 1) + '</span>' +
