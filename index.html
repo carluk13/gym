@@ -968,6 +968,8 @@ html.solid .chrome,html.solid .sheet-panel,html.solid.scrolled .navbar,html.soli
 .hrow-w{font:400 var(--fs-foot)/var(--lh-foot) var(--font-ui);color:var(--ink-2)}
 .hrow-v,.hrow-w{display:block}
 .rx .row-sub{font-variant-numeric:tabular-nums}
+/* v14: fotograma del vídeo sobre la foto (los de YouTube vienen en 4:3 con bandas negras: se amplía para quitarlas) */
+.hero-y{position:absolute;left:0;right:0;top:50%;width:100%;aspect-ratio:4/3;transform:translateY(-50%) scale(1.34);background:center/cover no-repeat;filter:var(--photo)}
 
 /* ---- ui/20-workout.css ---- */
 /* ui/20-workout.css · v10 workout area: Vista previa (#/d), tablero (#/w) and ficha (#/w/<i>). Contract: scratchpad
@@ -1362,6 +1364,11 @@ body.w-seq .wk-meter i{transition-delay:150ms}
 .w-tx-l{position:absolute;left:3px;top:3px;z-index:1;padding:1px 5px;border-radius:7px;background:var(--dc);color:#0d1020;font:700 10px/1.2 var(--font-ui)}
 @keyframes wTbIn{from{opacity:0;transform:translateY(16px)}}
 @media (prefers-reduced-motion:reduce){.w-tl.is-in .w-tb{animation:none}.w-bh-bar i{transition:none}}
+/* v14: vídeo del ejercicio en la hoja (16:9, o vertical para los Shorts, sin pasar del 62 % de la pantalla) */
+.vid{position:relative;width:100%;aspect-ratio:16/9;margin:4px auto 8px;border-radius:16px;overflow:hidden;background:#000 center/cover no-repeat}
+.vid.is-v{aspect-ratio:9/16;width:auto;height:min(62vh,560px);max-width:100%}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid-n{text-align:center}
 
 /* ---- ui/30-results.css ---- */
 /* ui/30-results.css · Entrenar (.scr-home), Resumen (.scr-summary), Progreso (.scr-progress), Detalle (.scr-detail).
@@ -1850,11 +1857,9 @@ var FB_SET = {
 };
 var FB_DAYS = [
   { id: 'fa', n: 'Completo A', c: '#9B8CFF', pair: 'fb',
-    ex: ['hip', 'prn', 'c_Incline_Dumbbell_Press', 'dom', 'ppm', 'rms', 'c_Seated_Leg_Curl', 'c_Cable_Seated_Lateral_Raise', 'tnc', 'cbp', 'c_Standing_Calf_Raises', 'abs'],
-    sup: [['c_Incline_Dumbbell_Press', 'dom'], ['ppm', 'rms'], ['c_Seated_Leg_Curl', 'c_Cable_Seated_Lateral_Raise'], ['tnc', 'cbp'], ['c_Standing_Calf_Raises', 'abs']] },
+    ex: ['hip', 'prn', 'c_Incline_Dumbbell_Press', 'dom', 'ppm', 'rms', 'c_Seated_Leg_Curl', 'c_Cable_Seated_Lateral_Raise', 'tnc', 'cbp', 'c_Standing_Calf_Raises', 'abs'] },
   { id: 'fb', n: 'Completo B', c: '#3CC6A8', pair: 'fa',
-    ex: ['c_Stiff_Legged_Dumbbell_Deadlift', 'c_Split_Squat_with_Dumbbells', 'ppm', 'jal', 'c_Low_Cable_Crossover', 'rmp', 'exq', 'c_Hip_Thrust_Light', 'cpm', 'c_Cable_Seated_Lateral_Raise', 'c_Standing_Calf_Raises', 'c_Face_Pull'],
-    sup: [['ppm', 'jal'], ['c_Low_Cable_Crossover', 'rmp'], ['exq', 'c_Hip_Thrust_Light'], ['cpm', 'c_Cable_Seated_Lateral_Raise'], ['c_Standing_Calf_Raises', 'c_Face_Pull']] }
+    ex: ['c_Stiff_Legged_Dumbbell_Deadlift', 'c_Split_Squat_with_Dumbbells', 'ppm', 'jal', 'c_Low_Cable_Crossover', 'rmp', 'exq', 'c_Hip_Thrust_Light', 'cpm', 'c_Cable_Seated_Lateral_Raise', 'c_Standing_Calf_Raises', 'c_Face_Pull'] }
 ];
 /* v11: trucos de cada ejercicio (botón Trucos de la ficha), sacados de la investigación de técnica
    (research_notes/Tecnica de cada ejercicio, con sus estudios). Van en el código, no en sus datos: valen para cualquier
@@ -1899,6 +1904,74 @@ function exTrucos(x) {
 }
 /* Vídeos de cómo se hace: una búsqueda en YouTube con el nombre del ejercicio (necesita conexión) */
 function exVideoUrl(x) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent('cómo hacer ' + exTitle(x) + ' técnica'); }
+/* v14: un vídeo de YouTube elegido y comprobado a mano para cada ejercicio (id del vídeo y v: 1 si es vertical, un Short).
+   Se busca por clave del ejercicio y, si no, por su foto (img). Lo que no tenga vídeo cae en la búsqueda de YouTube */
+/* Elegidos el 17/12/2026 mirando fotogramas de cada uno (que salga ese ejercicio con esa máquina); en español salvo
+   algún Short muy claro */
+/* ph: la foto de Free Exercise DB es otra variante (barra en vez de máquina, sin pie elevado): la ficha pone encima un
+   fotograma real del vídeo (ph = hq1, hq2 o hq3); sin conexión no carga y se ve la foto de siempre */
+var VIDS = {
+  hip: { id: 'gdUC0EFGWfQ', ph: 'hq1' },
+  c_Hip_Thrust_Light: { id: 'gdUC0EFGWfQ', ph: 'hq1' },
+  prn: { id: 'knTI8Wtcetg', v: 1 },
+  c_Incline_Dumbbell_Press: { id: 'a64mtMHyPfY', v: 1 },
+  dom: { id: 'OhviMUJ4wT0', v: 1 },
+  ppm: { id: 'v4XTkt2CURc' },
+  rms: { id: 'cbO9-Evf8ZE', v: 1 },
+  c_Seated_Leg_Curl: { id: 'Y15u5gcI2BE', v: 1 },
+  c_Cable_Seated_Lateral_Raise: { id: 'wi8D8YHRMlA', v: 1 },
+  tnc: { id: 'X_NJobViynU' },
+  cbp: { id: 'WLXyO4Si9bY' },
+  c_Standing_Calf_Raises: { id: 'XvHhG4E4tDo' },
+  abs: { id: 'SpeCtsXs40I' },
+  c_Stiff_Legged_Dumbbell_Deadlift: { id: 'Y8jFtqIoyyU', v: 1 },
+  c_Split_Squat_with_Dumbbells: { id: 'khS1SGoNzm0', ph: 'hq2' },
+  jal: { id: 'IgzxdPVZmyw' },
+  c_Low_Cable_Crossover: { id: 'M6Dl4D_78rg' },
+  rmp: { id: '8QuMq1GMMng', v: 1 },
+  exq: { id: 'iQ92TuvBqRo', v: 1 },
+  cpm: { id: 'U1iY5dCxggg' },
+  c_Face_Pull: { id: 'BwFDZGcM0Hc' },
+  pbp: { id: 'fqsTgdTPRQU' },
+  pbi: { id: 't0_Seq4_EZQ' },
+  fon: { id: '8V25cDaBtJk' },
+  tpo: { id: 'Fv7v6IAHc0I' },
+  abd: { id: '1nabNRrKUyU' },
+  adu: { id: 'gm8oEdCQg4o' },
+  hom: { id: 'G4JyG7bW_uY', v: 1 },
+  cmd: { id: 'rqy0oxx__sU' }
+};
+var VIDS_IMG = {
+  'Barbell_Hip_Thrust': VIDS.hip,
+  'Leg_Press': VIDS.prn,
+  'Incline_Dumbbell_Press': VIDS.c_Incline_Dumbbell_Press,
+  'Pullups': VIDS.dom,
+  'Leverage_Chest_Press': VIDS.ppm,
+  'Leverage_Iso_Row': VIDS.rms,
+  'Seated_Leg_Curl': VIDS.c_Seated_Leg_Curl,
+  'Cable_Seated_Lateral_Raise': VIDS.c_Cable_Seated_Lateral_Raise,
+  'Cable_Rope_Overhead_Triceps_Extension': VIDS.tnc,
+  'Standing_Biceps_Cable_Curl': VIDS.cbp,
+  'Standing_Calf_Raises': VIDS.c_Standing_Calf_Raises,
+  'Ab_Crunch_Machine': VIDS.abs,
+  'Stiff-Legged_Dumbbell_Deadlift': VIDS.c_Stiff_Legged_Dumbbell_Deadlift,
+  'Split_Squat_with_Dumbbells': VIDS.c_Split_Squat_with_Dumbbells,
+  'V-Bar_Pulldown': VIDS.jal,
+  'Low_Cable_Crossover': VIDS.c_Low_Cable_Crossover,
+  'Seated_Cable_Rows': VIDS.rmp,
+  'Leg_Extensions': VIDS.exq,
+  'Machine_Preacher_Curls': VIDS.cpm,
+  'Face_Pull': VIDS.c_Face_Pull,
+  'Barbell_Bench_Press_-_Medium_Grip': VIDS.pbp,
+  'Barbell_Incline_Bench_Press_-_Medium_Grip': VIDS.pbi,
+  'Dips_-_Triceps_Version': VIDS.fon,
+  'Triceps_Pushdown': VIDS.tpo,
+  'Thigh_Abductor': VIDS.abd,
+  'Thigh_Adductor': VIDS.adu,
+  'Machine_Shoulder_Military_Press': VIDS.hom,
+  'Dumbbell_Bicep_Curl': VIDS.cmd
+};
+function exVideo(x) { var e = S.ex[x] || {}; return VIDS[x] || (e.img && VIDS_IMG[e.img]) || null; }
 /* Superseries del día del entreno: el índice del ejercicio con el que se alterna el item i (-1 si no tiene) */
 function supPartner(i) {
   var a = S.active, d = a && dayById(a.day), it = a && a.items[i], p = null;
@@ -4521,6 +4594,9 @@ function migrate(s) {
     s.days = add.concat(s.days);
     s.fbody = 1; ch = true;
   }
+  /* v14: fuera las superseries (en su gimnasio las máquinas están lejos). Se quitan una sola vez; el código las sigue
+     entendiendo si algún día se vuelven a poner en un día (day.sup) */
+  if (!s.nosup) { s.days.forEach(function (d) { if (obj(d) && d.sup) { delete d.sup; } }); s.nosup = 1; ch = true; }
   return ch;
 }
 var saveWarnT = 0;
@@ -5197,6 +5273,7 @@ function sheet(html, o) {
 }
 function closeSheet(now) {
   var sh = $('#sheet'); if (!sh || sh.hidden) return;
+  Array.prototype.forEach.call(sh.querySelectorAll('iframe'), function (f) { f.parentNode.removeChild(f); });   // v14: que el vídeo no siga sonando
   var wasOn = document.body.classList.contains('sheet-open');
   sh.classList.remove('on'); document.body.classList.remove('sheet-open');
   clearTimeout(sheetT);
@@ -5655,7 +5732,8 @@ function thumbs(ids, max) {
 function heroPhoto(x, o) {
   o = o || {};
   var e = S.ex[x], id = e && e.img, st = id ? bg(id, 0) : '';
-  var inner = '<span class="hero-f"' + (st ? ' style="' + st + '"' : '') + '></span>';
+  var v = exVideo(x), inner = '<span class="hero-f"' + (st ? ' style="' + st + '"' : '') + '></span>' +
+    (v && v.ph ? '<span class="hero-y" style="background-image:url(https://i.ytimg.com/vi/' + v.id + '/' + v.ph + '.jpg)"></span>' : '');   // v14: fotograma del vídeo
   if (o.act) return '<button type="button" class="hero hero-btn" data-act="' + esc(o.act) + '" data-x="' + esc(x) + '" aria-label="' + esc(o.label || 'Cómo se hace') + '">' + inner + '</button>';
   return '<div class="hero" aria-hidden="true">' + inner + '</div>';
 }
@@ -6035,8 +6113,21 @@ function showHowTo(x) {
   try { m = musclesOf(x); } catch (er) { m = null; }
   if (m && m.p && m.p.length) t = 'Trabaja ' + andList(m.p) + (m.s && m.s.length ? '; también ' + andList(m.s) : '') + '.';
   sheet(sheetHead(exName(x), 'Cómo se hace') + '<div class="sheet-scroll">' + (img && SP[img] ? photoPair(img) : emptyNote('Este ejercicio no tiene fotos.')) +
-    (t ? '<p class="sheet-text">' + esc(nb(t)) + '</p>' : '') + '<a class="link-row" href="' + esc(exVideoUrl(x)) + '" target="_blank" rel="noopener noreferrer"><span>Ver vídeo en YouTube</span>' + I.chevR + '</a></div>', { fit: true });
+    (t ? '<p class="sheet-text">' + esc(nb(t)) + '</p>' : '') + (exVideo(x) ? '<button type="button" class="link-row" data-act="video" data-x="' + esc(x) + '"><span>Ver vídeo</span>' + I.chevR + '</button>'
+      : '<a class="link-row" href="' + esc(exVideoUrl(x)) + '" target="_blank" rel="noopener noreferrer"><span>Buscar vídeo en YouTube</span>' + I.chevR + '</a>') + '</div>', { fit: true });
 }
+/* v14: el vídeo del ejercicio dentro de la app (YouTube sin cookies, sin sonido y en bucle; se puede activar el sonido).
+   Necesita conexión. Al cerrar la hoja, closeSheet quita el reproductor */
+function showVideo(x) {
+  var v = exVideo(x);
+  if (!v) { window.open(exVideoUrl(x), '_blank', 'noopener'); return; }
+  var src = 'https://www.youtube-nocookie.com/embed/' + v.id + '?autoplay=1&mute=1&playsinline=1&loop=1&playlist=' + v.id + '&rel=0&modestbranding=1';
+  sheet(sheetHead(exName(x), 'Vídeo de la técnica') + '<div class="sheet-scroll"><div class="vid' + (v.v ? ' is-v' : '') + '" style="background-image:url(https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg)">' +
+    '<iframe src="' + esc(src) + '" title="' + esc('Vídeo: ' + exName(x)) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' +
+    '<p class="foot vid-n">' + esc(nb(navigator.onLine === false ? 'Sin conexión: el vídeo necesita internet.' : 'Empieza sin sonido; tócalo para activarlo.')) + '</p>' +
+    '<a class="link-row" href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener noreferrer"><span>Abrir en YouTube</span>' + I.chevR + '</a></div>', { fit: true });
+}
+ACT.video = function (b) { showVideo(b.dataset.x); };
 ACT['how-to'] = function (b) { showHowTo(b.dataset.x); };
 
 /* ---------- legacy v8 (only the interim screens use these; removed at consolidation, do not use in new code) ---------- */
@@ -6395,7 +6486,7 @@ function preview(id) {
   if (d.pair && exs.length > 4) h += '<div class="card w-how"><p class="w-how-t">' + I.gauge + '<span>Cómo llevarlo</span></p><ul>' +
     '<li>' + esc(nb('Calienta 5 a 8 min en elíptica o cinta.')) + '</li>' +
     '<li>' + esc(nb('Por orden: lo primero es lo más importante. Con prisa, recorta por el final.')) + '</li>' +
-    '<li>' + esc(nb('Los bloques con el rótulo Superserie llevan dos ejercicios (a y b): haces una serie de a, una de b, y así hasta acabar. La app te pasa de uno a otro.')) + '</li>' +
+    (Array.isArray(d.sup) && d.sup.length ? '<li>' + esc(nb('Los bloques con el rótulo Superserie llevan dos ejercicios (a y b): haces una serie de a, una de b, y así hasta acabar. La app te pasa de uno a otro.')) + '</li>' : '') +
     '<li>' + esc(nb('Cada ejercicio te dice cuánto apretar. En máquinas y poleas, la última serie al fallo; en rumano y búlgara, nunca.')) + '</li>' +
     '<li>' + esc(nb('Al llegar arriba del rango en todas, la app te sube el peso.')) + '</li></ul></div>';
   var sm = {}; (Array.isArray(d.sup) ? d.sup : []).forEach(function (g) { if (Array.isArray(g) && g.length === 2 && S.ex[g[0]] && S.ex[g[1]]) { sm[g[0]] = g[1]; sm[g[1]] = g[0]; } });
@@ -6487,12 +6578,12 @@ function wBoard() {
     go = b0[0];
     if (b0.length > 1) { var dn = function (i) { var it = a.items[i], R = wRows(it); return R.work.filter(function (q) { return it.sets[q].done; }).length; }; if (dn(b0[1]) < dn(b0[0])) go = b0[1]; }
   }
-  var pct = c.total ? Math.round(c.done / c.total * 100) : 0;
-  h = pageHead('', d.n, { pushed: true, meta: plural(bl.length, 'bloque', 'bloques') + ' · ' + plural(a.items.length, 'ejercicio', 'ejercicios') + ' · ' + dayMinutes(a.day) + ' min' });
+  var pct = c.total ? Math.round(c.done / c.total * 100) : 0, anySs = bl.some(function (b) { return b.length > 1; }), un = anySs ? 'bloques' : 'ejercicios';
+  h = pageHead('', d.n, { pushed: true, meta: (anySs ? plural(bl.length, 'bloque', 'bloques') + ' · ' : '') + plural(a.items.length, 'ejercicio', 'ejercicios') + ' · ' + dayMinutes(a.day) + ' min' });
   h += '<section class="card w-bh" style="--dc:' + esc(d.c || 'var(--ink)') + '" aria-label="Progreso del entreno"><div class="w-bh-top"><p class="w-bh-big"><b>' + pct + '</b><span>%</span></p>' +
-    '<div class="w-bh-st"><p><b>' + c.done + '</b>' + esc(nb(' de ' + c.total + ' series')) + '</p><p><b>' + nDone + '</b>' + esc(nb(' de ' + bl.length + ' bloques')) + '</p><p>' + esc(nb(wMinTxt())) + '</p></div></div>' +
+    '<div class="w-bh-st"><p><b>' + c.done + '</b>' + esc(nb(' de ' + c.total + ' series')) + '</p><p><b>' + nDone + '</b>' + esc(nb(' de ' + bl.length + ' ' + un)) + '</p><p>' + esc(nb(wMinTxt())) + '</p></div></div>' +
     '<div class="w-bh-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="transform:scaleX(' + (pct / 100) + ')"></i></div>' +
-    (go >= 0 ? '<a class="w-bh-go tap" href="#/w/' + go + '"><span class="w-bh-gl">' + esc(nb('Ahora · bloque ' + (cur + 1) + (bl[cur].length > 1 ? ' · superserie' : ''))) + '</span><span class="w-bh-gt">' + esc(exTitle(a.items[go].ex)) + '</span><span class="w-bh-gc">' + I.chevR + '</span></a>'
+    (go >= 0 ? '<a class="w-bh-go tap" href="#/w/' + go + '"><span class="w-bh-gl">' + esc(nb(anySs ? 'Ahora · bloque ' + (cur + 1) + (bl[cur].length > 1 ? ' · superserie' : '') : 'Ahora · ' + (cur + 1) + ' de ' + bl.length)) + '</span><span class="w-bh-gt">' + esc(exTitle(a.items[go].ex)) + '</span><span class="w-bh-gc">' + I.chevR + '</span></a>'
       : a.items.length ? '<p class="w-bh-done">' + I.check + '<span>' + esc(nb('Todo hecho. Termina el entreno para guardarlo.')) + '</span></p>' : '') + '</section>';
   h += wCardioCard();
   var exRow = function (i, l) {
@@ -6509,7 +6600,7 @@ function wBoard() {
     var ss = b.length > 1, x = ss ? wSsRound(b[0], b[1]) : null, stt = bDone[n] ? 'is-done' : n === cur ? 'is-cur' : 'is-next';
     var tag = ss ? '<p class="w-tb-h">' + I.swap2 + '<span>Superserie</span><b>' + esc(nb(x.fin ? 'hecha' : 'vuelta ' + x.r + ' de ' + x.t)) + '</b></p>' : '';
     return '<li class="w-tb ' + stt + (ss ? ' is-ss' : '') + '" style="--k:' + n + '"><span class="w-tb-n" aria-hidden="true">' + (bDone[n] ? I.check : n + 1) + '</span>' +
-      '<div class="card w-tb-c"><span class="sr">' + esc('Bloque ' + (n + 1) + (bDone[n] ? ', hecho' : n === cur ? ', ahora' : '')) + '</span>' + tag +
+      '<div class="card w-tb-c"><span class="sr">' + esc((anySs ? 'Bloque ' : 'Ejercicio ') + (n + 1) + (bDone[n] ? ', hecho' : n === cur ? ', ahora' : '')) + '</span>' + tag +
       b.map(function (i, q) { return exRow(i, ss ? (n + 1) + (q ? 'b' : 'a') : ''); }).join(ss ? '<span class="w-tb-sw" aria-hidden="true">' + I.swap2 + '</span>' : '') + '</div></li>';
   }).join('') + '</ol>';
   h += '<div class="w-bfoot">' + btn('plain', 'Añadir ejercicio', { act: 'add-ex', icon: I.plus }) + btn('secondary', 'Terminar entreno', { act: 'finish' }) +
@@ -6771,11 +6862,12 @@ function wSsBar(M) {
     esc(nb(x.fin ? 'hecha' : 'vuelta ' + x.r + ' de ' + x.t)) + '</b></p><div class="w-ssb-r">' + one(first, first === M.i) + one(first === M.i ? sp : M.i, first !== M.i) + '</div>' +
     (x.da + x.db === 0 ? '<p class="w-ssb-f">' + esc(nb('Una serie de cada, alternando. Al marcar la serie, la app te pasa al otro.')) + '</p>' : '') + '</div>';
 }
-/* v11: Trucos (se despliegan en el sitio) y Vídeo (abre YouTube con la búsqueda del ejercicio) */
+/* v11: Trucos (se despliegan en el sitio) y Vídeo (v14: su vídeo dentro de la app; sin vídeo elegido, la búsqueda de YouTube) */
 function wToolsHtml(M) {
   var t = exTrucos(M.x), k = 'wk.tr.' + M.x, h = '<div class="w-tools">';
   if (t.length) h += '<button type="button" class="w-tool tap"' + discAttrs(k) + '>' + I.bulb + '<span>Trucos</span></button>';
-  h += '<a class="w-tool tap" href="' + esc(exVideoUrl(M.x)) + '" target="_blank" rel="noopener noreferrer">' + I.play + '<span>Ver vídeo</span></a></div>';
+  h += exVideo(M.x) ? '<button type="button" class="w-tool tap" data-act="video" data-x="' + esc(M.x) + '">' + I.play + '<span>Ver vídeo</span></button></div>'
+    : '<a class="w-tool tap" href="' + esc(exVideoUrl(M.x)) + '" target="_blank" rel="noopener noreferrer">' + I.play + '<span>Buscar vídeo</span></a></div>';
   if (t.length) h += discBody(k, '<ul class="w-tr">' + t.map(function (x) { return '<li>' + esc(nb(x)) + '</li>'; }).join('') + '</ul>');
   return h;
 }
