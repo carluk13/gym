@@ -126,6 +126,7 @@
 
   --acc:#B4F42C; --on-acc:#0B1400;
   --acc-shadow:0 1px 1px rgba(40,70,0,.18),0 8px 20px -10px rgba(60,100,0,.45);
+  --mark-bg:rgba(59,100,0,.11);                    /* v15: tint behind a climbing figure */
   --mark:#3B6400;                                  /* record star, last chart and sparkline dot (5.8:1 on glass) */
   --done-bg:#0D1220; --done-ink:#FFFFFF;
   --cur-bg:#0D1220; --cur-ink:#FFFFFF;
@@ -185,6 +186,7 @@
   --press:rgba(255,255,255,.07);
 
   --acc-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px -14px rgba(0,0,0,.65);
+  --mark-bg:rgba(180,244,44,.13);
   --mark:#B4F42C;
   --done-bg:#E6EAF2; --done-ink:#070A12;
   --cur-bg:#F4F6FB; --cur-ink:#070A12;
@@ -1516,17 +1518,31 @@ body.w-seq .wk-meter i{transition-delay:150ms}
 .res-cons-x{align-items:start}
 .res-mini-labs{display:flex;justify-content:space-between;padding-top:6px;font:500 var(--fs-foot)/16px var(--font-ui);color:var(--ink-2);white-space:nowrap}
 .res-pace{display:block;padding-top:var(--s3);font:400 var(--fs-callout)/var(--lh-callout) var(--font-ui);color:var(--ink-2);text-wrap:pretty}
+/* v15: suben / igual / bajan */
+.res-tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;padding:14px 0}
+.res-tile{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.res-tile+.res-tile{box-shadow:inset 1px 0 0 var(--sep)}
+.res-tile-n{display:inline-flex;align-items:center;gap:6px;font:700 26px/32px var(--font-num);font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--ink)}
+.res-tile-n .gi{width:18px;height:18px;color:var(--ink-2)}
+.res-tile.t-up .res-tile-n,.res-tile.t-up .gi{color:var(--mark)}
+.res-tile-l{font:500 var(--fs-foot)/var(--lh-foot) var(--font-ui);color:var(--ink-2)}
 /* exercise rows: title and figure, then the sparkline and what the figure is about */
-.res-prow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s3);align-items:start;width:100%;min-height:64px;padding:10px 16px}
+.res-prow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s3);align-items:center;width:100%;min-height:68px;padding:12px 16px}
 .res-prow+.res-prow::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--sep)}
-.res-pl,.res-pf{display:flex;flex-direction:column;gap:4px;min-width:0}
+.res-pl,.res-pf{display:flex;flex-direction:column;gap:6px;min-width:0}
 .res-pf{align-items:flex-end;text-align:right}
 .res-pr-t{font:600 var(--fs-head)/var(--lh-head) var(--font-ui);color:var(--ink);text-wrap:balance}
-.res-pr-f{display:inline-flex;align-items:center;gap:5px;font:600 var(--fs-head)/var(--lh-head) var(--font-ui);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.res-pr-f{display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 7px;border-radius:999px;background:var(--fill);font:600 var(--fs-callout)/22px var(--font-ui);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.g-up .res-pr-f{background:var(--mark-bg);color:var(--mark)}
+.g-first .res-pr-f{background:none;padding:3px 0;color:var(--ink-2);font-weight:500}
 .res-pr-f .gi{width:16px;height:16px;vertical-align:0}
-.res-spark{display:block;flex:none;width:72px;height:20px;overflow:visible}
-.res-spark polyline{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
-.res-spark circle{fill:var(--mark);stroke:none}
+.res-spark{display:block;flex:none;width:84px;height:24px;overflow:visible}
+.res-spark polyline{fill:none;stroke:var(--ink-2);stroke-opacity:.75;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+.res-spark .res-sp-a{fill:var(--ink-2);fill-opacity:.07;stroke:none}
+.res-spark circle{fill:var(--ink-2);stroke:none}
+.res-spark.up polyline{stroke:var(--mark);stroke-opacity:1}
+.res-spark.up .res-sp-a{fill:var(--mark);fill-opacity:.12}
+.res-spark.up circle{fill:var(--mark)}
 .res-pr-s{font:400 var(--fs-callout)/var(--lh-callout) var(--font-ui);font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
 .res-none-row{padding:14px 16px;font:400 var(--fs-callout)/var(--lh-callout) var(--font-ui);color:var(--ink-2)}
 /* weekly chart (behind a quiet row) */
@@ -1551,12 +1567,30 @@ body.w-seq .wk-meter i{transition-delay:150ms}
 .res-kpi-h{display:flex;align-items:flex-start;gap:6px;margin-top:6px;font:600 var(--fs-head)/var(--lh-head) var(--font-ui);color:var(--ink);text-wrap:balance}
 .res-kpi-h .gi{flex-shrink:0;width:18px;height:18px;margin-top:2px}
 .res-kpi-s{font-variant-numeric:tabular-nums;text-wrap:pretty}
-.res-chart{margin-top:12px;padding:16px 20px}
+.res-chart{margin-top:12px;padding:18px 18px 16px}
+.res-ch-sub{margin-top:2px;font:400 var(--fs-foot)/var(--lh-foot) var(--font-ui);color:var(--ink-2)}
+.res-read{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:10px;margin-top:12px}
+.res-read b{font:700 var(--fs-num-l)/34px var(--font-num);font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+.res-read span{font:500 var(--fs-callout)/var(--lh-callout) var(--font-ui);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.res-plotw{position:relative;margin-top:8px}
+.res-plotw .res-plot{display:block;width:100%;height:auto;overflow:visible}
+.res-hit{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:none;-webkit-tap-highlight-color:transparent}
+.res-hit:focus-visible{outline:2px solid var(--ink);outline-offset:-10px}
+.res-ch-yv{fill:var(--ink-2);font:500 12px var(--font-num);font-variant-numeric:tabular-nums}
+.res-g0{stop-color:var(--ink-2);stop-opacity:.16}
+.res-g1{stop-color:var(--ink-2);stop-opacity:0}
+.is-e1 .res-g0{stop-color:var(--mark);stop-opacity:.24}
+.is-e1 .res-g1{stop-color:var(--mark)}
+.res-ch-area{fill:url(#res-ga);stroke:none}
+.res-ch-area.draw{animation:resFade 500ms ease-out 450ms both}
+@keyframes resFade{from{opacity:0}to{opacity:1}}
 .res-plot{display:block;width:100%;height:auto;margin-top:var(--s2);overflow:visible}
 .res-plot .res-ch-grid{stroke:var(--sep)}
-.res-ch-line{fill:none;stroke:var(--ink-2);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
-.res-ch-dot{fill:var(--bg-base);stroke:var(--ink-2);stroke-width:1.5}
-.res-ch-dot.last{fill:var(--mark);stroke:none}
+.res-ch-line{fill:none;stroke:var(--ink-2);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.is-e1 .res-ch-line{stroke:var(--mark)}
+.res-ch-dot{fill:var(--bg-base);stroke:var(--ink-2);stroke-width:2;transition:r .18s var(--ease-snappy),fill .18s}
+.is-e1 .res-ch-dot{stroke:var(--mark)}
+.res-ch-dot.on{fill:var(--mark);stroke:var(--bg-base);stroke-width:2.5;r:6.5px}
 .res-ch-lab{fill:var(--ink);font:600 13px var(--font-num);font-variant-numeric:tabular-nums}
 .res-plot .res-ch-axis{fill:var(--ink-2);font:500 13px var(--font-ui)}
 /* the line draws itself once (first visit of the exercise), then the dots fade in one after another */
@@ -1587,7 +1621,8 @@ body.w-seq .wk-meter i{transition-delay:150ms}
 @media (prefers-reduced-motion:reduce){
   .res-bars b,.res-dots b{transition:none}
   .res-bars b.on.is-new{transform:none}
-  .res-ch-line.draw,.res-ch-dot.draw{animation:none;stroke-dashoffset:0;opacity:1}
+  .res-ch-line.draw,.res-ch-dot.draw,.res-ch-area.draw{animation:none;stroke-dashoffset:0;opacity:1}
+  .res-ch-dot{transition:none}
 }
 /* chevrons of the trigger cards whose chevron sits in an inner row */
 .res-week[aria-expanded="true"] .res-week-row>.chev,.res-cons[aria-expanded="true"] .res-cons-row>.chev{transform:rotate(180deg)}
@@ -7616,18 +7651,22 @@ function resProg(x) {
     if (!w.length) return;
     top = resTop(w, f.asis);
     w.forEach(function (s) { if (Math.abs(s.kg - top) < 0.005 && s.reps > at) at = s.reps; if (s.reps > best) best = s.reps; });
-    pts.push({ t: y.t, k: k, top: top, at: at, best: best });
+    pts.push({ t: y.t, k: k, top: top, at: at, best: best, e1: P[k] && P[k].px > 0 ? P[k].px : 0, bs: P[k] && P[k].best ? P[k].best : null });
   });
   var o = { f: f, n: hs.length, pts: pts, mode: cnt ? 'count' : 'reps', g: 'first', txt: '', sub: '', series: [], best: null };
   RES_PROG[x] = o;
   if (!pts.length) { o.txt = plural(hs.length, 'sesión', 'sesiones'); return o; }
   if (!cnt) pts.forEach(function (p) { if (Math.abs(p.top - pts[0].top) >= 0.005) o.mode = 'kg'; });
-  o.series = pts.map(function (p) { return o.mode === 'count' ? p.best : o.mode === 'reps' ? p.at : p.top; });
+  /* v15: the load moved on a loaded lift: estimated strength (Epley e1 of his strongest set, exIndex px), so 45 x 8 after
+     45 x 7 is a climb and a lighter load with many more reps is not mistaken for one. Assisted lifts keep the assistance */
+  if (o.mode === 'kg' && !f.asis && pts.every(function (p) { return p.e1 > 0 && p.bs && p.bs.kg > 0; })) o.mode = 'e1';
+  o.series = pts.map(function (p) { return o.mode === 'count' ? p.best : o.mode === 'reps' ? p.at : o.mode === 'e1' ? Math.round(p.e1 * 10) / 10 : p.top; });
   /* best: the hardest load and the most reps at it (count: the most reps); the latest on ties */
   pts.forEach(function (p) {
     var b = o.best;
     if (!b) o.best = p;
     else if (cnt) { if (p.best >= b.best) o.best = p; }
+    else if (o.mode === 'e1') { if (p.e1 >= b.e1 - 1e-9) o.best = p; }
     else if (resHarder(f, p.top, b.top) || (Math.abs(p.top - b.top) < 0.005 && p.at >= b.at)) o.best = p;
   });
   var a = pts[0], z = pts[pts.length - 1], d, u;
@@ -7635,7 +7674,12 @@ function resProg(x) {
     o.g = 'first'; o.txt = plural(hs.length, 'sesión', 'sesiones'); o.sub = resSetShort(f, z, cnt);
     return o;
   }
-  if (cnt || Math.abs(z.top - a.top) < 0.005) {
+  if (o.mode === 'e1') {
+    d = (z.e1 / a.e1 - 1) * 100;
+    o.g = d >= 1 ? 'up' : d <= -1 ? 'down' : 'hold';
+    o.txt = o.g === 'hold' ? 'Igual' : resSign(Math.round(d)) + NB + '%';
+    o.sub = setTxt(z.bs.kg, z.bs.reps, false);
+  } else if (cnt || Math.abs(z.top - a.top) < 0.005) {
     d = cnt ? z.best - a.best : z.at - a.at;
     u = f.secs ? NB + 's' : NB + (Math.abs(d) === 1 ? 'rep' : 'reps');
     o.g = d > 0 ? 'up' : d < 0 ? 'down' : 'hold';
@@ -7657,11 +7701,12 @@ function resSetShort(f, p, cnt) {
 }
 /* Neutral sparkline (72 x 20) of a series; the y span is at least 12 % of the middle so noise never looks like a climb.
    The last point is a dot in the mark colour */
-function resSpark(vals) {
+function resSpark(vals, g) {
   var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), mid = (mn + mx) / 2, sp = Math.max(mx - mn, Math.abs(mid) * 0.12, 1e-9);
   mn = mid - sp / 2;
-  var pts = vals.map(function (v, k) { return (4 + k * 64 / (vals.length - 1)).toFixed(1) + ',' + (16 - (v - mn) / sp * 12).toFixed(1); }), lp = pts[pts.length - 1].split(',');
-  return '<svg class="res-spark" viewBox="0 0 72 20" aria-hidden="true"><polyline points="' + pts.join(' ') + '"/><circle cx="' + lp[0] + '" cy="' + lp[1] + '" r="3"/></svg>';
+  var pts = vals.map(function (v, k) { return (4 + k * 76 / (vals.length - 1)).toFixed(1) + ',' + (19 - (v - mn) / sp * 14).toFixed(1); }), lp = pts[pts.length - 1].split(',');
+  return '<svg class="res-spark' + (g === 'up' ? ' up' : '') + '" viewBox="0 0 84 24" aria-hidden="true"><path class="res-sp-a" d="M4,23 L' + pts.join(' L') + ' L' + lp[0] + ',23 Z"/>' +
+    '<polyline points="' + pts.join(' ') + '"/><circle cx="' + lp[0] + '" cy="' + lp[1] + '" r="3"/></svg>';
 }
 
 /* ================= Entrenar (#/) ================= */
@@ -7968,10 +8013,11 @@ function resProgress() {
   if (!cs.total) return pageHead('Sin entrenos todavía', 'Progreso') + emptyNote('Cuando termines tu primer entreno, aquí verás tu constancia y cómo sube cada ejercicio.');
   var h = pageHead('Desde el ' + resDM(cs.since) + ' · ' + plural(cs.total, 'entreno', 'entrenos'), 'Progreso');
   h += resConsist(cs, now);
+  h += resTally();
   h += resDayLists();
   var mw = muscleWeek(now);
   h += '<div class="card list res-quiet gap-l">' +
-    resQuiet('prog.calc', 'Cómo se calcula', '<p class="res-qx">Cada fila compara tu primera sesión con la última. Si el peso de tu serie más pesada no ha cambiado, cuenta las reps con ese peso; si ha cambiado, cuenta los kg. La tendencia de cada ejercicio está en su detalle.</p>') +
+    resQuiet('prog.calc', 'Cómo se calcula', '<p class="res-qx">Cada fila compara tu primera sesión con la última. Si siempre usaste el mismo peso, cuenta las reps con ese peso. Si el peso cambió, compara tu fuerza estimada: el peso que podrías levantar una vez, calculado con tu mejor serie (por ejemplo, 45 × 8 equivale a unos 57 kg). Así subir peso o hacer más reps cuentan los dos. En las máquinas asistidas cuenta la asistencia.</p>') +
     (mw.hidden ? '' : resQuiet('prog.mus', 'Series por semana y músculo', '<div class="res-qx">' + resMuscles(mw) + '</div>')) +
     resQuiet('prog.wk', 'Entrenos por semana', '<div class="res-qx">' + resWeeks(now, cs) + '</div>') + resCardioQuiet(now) + '</div>';
   return h;
@@ -7987,6 +8033,15 @@ function resCardioQuiet(now) {
     resPageMore('cd', 5, l.length) + '</div>';
   return resQuiet('prog.cd', 'Cardio de calentamiento', body);
 }
+/* v15: how many exercises climb, hold or drop (first session against the last, as each row reads it) */
+function resTally() {
+  var n = { up: 0, hold: 0, down: 0 }, any = 0;
+  resExIds().forEach(function (x) { var o = resProg(x); if (n[o.g] != null) { n[o.g]++; any++; } });
+  if (!any) return '';
+  var tile = function (k, lab) { return '<div class="res-tile t-' + k + '"><span class="res-tile-n">' + resGi(k) + '<b>' + n[k] + '</b></span><span class="res-tile-l">' + lab + '</span></div>'; };
+  return '<div class="card res-tally" role="group" aria-label="' + esc(n.up + ' ejercicios suben, ' + n.hold + ' igual, ' + n.down + ' bajan') + '">' +
+    tile('up', 'Suben') + tile('hold', 'Igual') + tile('down', 'Bajan') + '</div>';
+}
 /* Consistency card: the rolling count against the goal and a mini chart of the last 6 calendar weeks; behind the tap the
    pace and the week labels */
 function resConsist(cs, now) {
@@ -7999,7 +8054,7 @@ function resConsist(cs, now) {
     var hh = w.n ? Math.max(6, Math.round(w.n / mx * H)) : 3;
     cols += '<span class="res-mini-col"><i class="res-bar' + (w.cur ? ' cur' : '') + (w.n ? '' : ' zero') + '" style="height:' + hh + 'px"></i></span>';
   });
-  return '<button type="button" class="card tap res-cons"' + discAttrs('prog.cons') + '>' +
+  return '<button type="button" class="card blur tap res-cons"' + discAttrs('prog.cons') + '>' +
     '<span class="res-cons-row"><span class="res-cons-l"><span class="statn">' + have + '<small>' + NB + 'de' + NB + goal + '</small></span><span class="res-cons-t">' + esc(nb(lab)) + '</span></span>' +
     '<span class="res-mini" aria-hidden="true"><span class="res-goal" style="bottom:' + Math.round(cs.goal / mx * H) + 'px"></span>' + cols + '</span>' + I.chevD + '</span>' +
     discBody('prog.cons', '<span class="res-cons-row res-cons-x"><span></span><span class="res-mini-labs" aria-hidden="true"><span>' + esc(dayMonth(W[0].ws)) + '</span><span>Esta</span></span><span></span></span>' +
@@ -8033,8 +8088,8 @@ function resDayLists() {
    line 2. Pushes the detail */
 function resProw(x, title) {
   var o = resProg(x), w = { up: 'sube', down: 'baja', hold: 'igual', first: '' }[o.g] || '';
-  return '<a class="res-prow row-tap" href="#/e/' + encodeURIComponent(x) + '">' +
-    '<span class="res-pl"><span class="res-pr-t">' + esc(title) + '</span>' + (o.series.length > 1 ? resSpark(o.series.slice(-10)) : '') + '</span>' +
+  return '<a class="res-prow row-tap g-' + o.g + '" href="#/e/' + encodeURIComponent(x) + '">' +
+    '<span class="res-pl"><span class="res-pr-t">' + esc(title) + '</span>' + (o.series.length > 1 ? resSpark(o.series.slice(-10), o.g) : '') + '</span>' +
     '<span class="res-pf"><span class="res-pr-f">' + resGi(o.g) + '<span>' + esc(nb(o.txt)) + '</span></span>' +
     '<span class="res-pr-s">' + esc(nb(o.sub)) + (w && o.g !== 'hold' ? '<span class="sr">, ' + w + '</span>' : '') + '</span></span></a>';
 }
@@ -8113,53 +8168,84 @@ function resKpis(x, o, now) {
   if (b) {
     if (o.mode === 'count') v1 = f.secs ? fk(b.best) + NB + 's' : plural(b.best, 'rep', 'reps');
     else if (f.asis) v1 = b.top > 0.005 ? fk(b.top) + NB + 'kg' + NB + '×' + NB + b.at : plural(b.at, 'rep', 'reps');
+    else if (o.mode === 'e1') v1 = setTxt(b.bs.kg, b.bs.reps, false);
     else v1 = b.top > 0.005 ? setTxt(b.top, b.at, false) : plural(b.at, 'rep', 'reps');
-    s1 = (f.asis && o.mode !== 'count' ? (b.top > 0.005 ? 'de asistencia · ' : 'sin asistencia · ') : '') + resDM(b.t);
+    s1 = (f.asis && o.mode !== 'count' ? (b.top > 0.005 ? 'de asistencia · ' : 'sin asistencia · ') : '') + (o.mode === 'e1' ? '~' + fk(Math.round(b.e1)) + NB + 'kg a 1 rep · ' : '') + resDM(b.t);
   }
-  c2 = p ? '<p class="res-kpi-h">' + resGi(planGlyph(p)) + '<span>' + esc(nb(resStatusTxt(x, p))) + '</span></p><p class="t-foot res-kpi-s">' + esc(nb(resPlanLine(x, p))) + '</p>'
+  c2 = p ? '<p class="res-kpi-h">' + resGi(planGlyph(p)) + '<span>' + esc(nb(resStatusTxt(x, p)).replace(/\u00a0de\u00a0asistencia/g, " de asistencia")) + '</span></p><p class="t-foot res-kpi-s">' + esc(nb(resPlanLine(x, p))) + '</p>'
     : '<p class="res-kpi-h"><span class="res-none">Sin plan</span></p>';
   return '<section class="card res-kpi" aria-label="Resumen del ejercicio"><div><p class="t-sub">Mejor</p><p class="res-kpi-v">' + (v1 ? esc(v1) : '<span class="res-none">Sin dato</span>') + '</p>' +
     '<p class="t-foot">' + esc(nb(s1)) + '</p></div><div><p class="t-sub">Próxima vez</p>' + c2 + '</div></section>';
 }
-/* Chart card (SPEC 2.8): a dot per session at its real date for the value the Progreso row reads (reps at the load, the
-   load, or the reps), a thin line through them, hollow dots and the last one filled in the mark colour, values on the first
-   and the last, two faint gridlines, first and last date. Under it the trend in words (exTrend). The line draws itself once,
-   on the first visit of each exercise in a session (never with reduced motion) */
+/* Chart card (v15): a dot per session at its real date, a soft area under the line, two faint gridlines with their values,
+   first and last date. Modes: 'e1' estimated strength (Epley of his strongest set) when the load moved on a loaded lift,
+   'reps' reps at the same load, 'kg' assistance, 'count' reps or seconds. Over the plot a readout tells the tapped session
+   (the last one at first): value, the set behind it and the date; every dot is a real button. Under it the trend in words
+   (exTrend). The line draws itself once per exercise and session (never with reduced motion) */
+var RES_PT = null;
+function resPtVal(o, p, v) {
+  var f = o.f;
+  if (o.mode === 'e1') return { v: fk(v) + NB + 'kg', s: setTxt(p.bs.kg, p.bs.reps, true) };
+  if (o.mode === 'count') return { v: f.secs ? fk(v) + NB + 's' : plural(v, 'rep', 'reps'), s: f.secs ? 'mejor serie' : 'con tu peso' };
+  if (o.mode === 'reps') return { v: plural(v, 'rep', 'reps'), s: '' };
+  return { v: kgTxt(v), s: (f.asis ? 'de asistencia, ' : '') + plural(p.at, 'rep', 'reps') };
+}
+function resPtSub(it) { return nb(it.s ? it.s + ' · ' + it.d : it.d); }
 function resChart(x, o, tr, draw) {
-  var f = o.f, P = o.pts, vs = o.series, title, W = 318, H = 176, L = 12, R = 12, T = 30, B = 30, s;
+  var f = o.f, P = o.pts, vs = o.series, title, sub = '', W = 318, H = 172, L = 4, R = 40, T = 14, B = 26, s;
   if (!P.length) return '<section class="card res-chart">' + emptyNote('Aún no hay datos para la gráfica.') + '</section>';
   if (o.mode === 'count') title = f.secs ? 'Segundos de tu mejor serie' : 'Reps de tu mejor serie';
   else if (o.mode === 'reps') title = 'Reps con ' + (f.asis ? kgTxt(P[0].top, true) : P[0].top > 0.005 ? kgTxt(P[0].top) : 'tu peso');
-  else title = f.asis ? 'Kg de asistencia (menos es mejor)' : 'Kg de tu serie más pesada';
+  else if (o.mode === 'e1') { title = 'Fuerza estimada'; sub = 'El peso que levantarías una vez, según tu mejor serie'; }
+  else title = 'Kg de asistencia (menos es mejor)';
   var tg = tr.group === 'nomark' ? 'nomark' : tr.verdict === 'up' ? 'up' : tr.verdict === 'down' ? 'down' : tr.verdict === 'flat' ? 'hold' : 'first';
   var note = asisTxt(tr.line || tr.txt || '').replace(/para ver tendencia/, 'para ver la tendencia');
-  s = '<section class="card res-chart" aria-labelledby="res-ch-t"><h2 class="t-head" id="res-ch-t">' + esc(nb(title)) + '</h2>';
-  var lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), span = Math.max(hi - lo, o.mode === 'kg' ? Math.max(2 * (exStep(x) || 2.5), Math.abs(hi) * 0.08) : 3), mid = (lo + hi) / 2;
-  var y0 = mid - span / 2, y1 = mid + span / 2, t0 = P[0].t, t1 = P[P.length - 1].t, one = t1 - t0 < RES_DAY / 2;
-  function X(t) { return one ? W / 2 : L + 6 + (t - t0) / (t1 - t0) * (W - L - R - 12); }
+  var lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), kgish = o.mode === 'e1' || o.mode === 'kg',
+      span = Math.max(hi - lo, kgish ? Math.max(2 * (exStep(x) || 2.5), Math.abs(hi) * 0.08) : 3), mid = (lo + hi) / 2;
+  var y0 = mid - span * 0.62, y1 = mid + span * 0.62, t0 = P[0].t, t1 = P[P.length - 1].t, one = t1 - t0 < RES_DAY / 2;
+  function X(t) { return one ? (W - R) / 2 : L + 8 + (t - t0) / (t1 - t0) * (W - L - R - 16); }
   function Y(v) { return T + (1 - (v - y0) / (y1 - y0)) * (H - T - B); }
+  var items = P.map(function (p, k) { var r = resPtVal(o, p, vs[k]); r.d = resDM(p.t); return r; }), last = P.length - 1;
+  RES_PT = { x: x, items: items };
+  s = '<section class="card res-chart' + (o.mode === 'e1' ? ' is-e1' : '') + '" aria-labelledby="res-ch-t"><h2 class="t-head" id="res-ch-t">' + esc(nb(title)) + '</h2>' +
+    (sub ? '<p class="res-ch-sub">' + esc(nb(sub)) + '</p>' : '') +
+    '<p class="res-read" aria-live="polite"><b id="res-rv">' + esc(items[last].v) + '</b><span id="res-rs">' + esc(resPtSub(items[last])) + '</span></p>';
   var m0 = dfmt(t0, { month: 'long' }), m1 = dfmt(t1, { month: 'long' });
-  var aria = resExName(x).split(',')[0] + ', ' + title.charAt(0).toLowerCase() + title.slice(1) + ': ' + (lo === hi ? fk(lo) : 'de ' + fk(vs[0]) + ' a ' + fk(vs[vs.length - 1])) +
+  var aria = resExName(x).split(',')[0] + ', ' + title.charAt(0).toLowerCase() + title.slice(1) + ': ' + (lo === hi ? fk(lo) : 'de ' + fk(vs[0]) + ' a ' + fk(vs[last])) +
     (one ? '' : m0 === m1 ? ' en ' + m0 : ' entre ' + m0 + ' y ' + m1) + '. ' + note;
-  var svg = '<svg class="res-plot" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(aria) + '">';
-  svg += '<line class="res-ch-grid" x1="0" x2="' + W + '" y1="' + Y(hi).toFixed(1) + '" y2="' + Y(hi).toFixed(1) + '"/>';
-  if (hi !== lo) svg += '<line class="res-ch-grid" x1="0" x2="' + W + '" y1="' + Y(lo).toFixed(1) + '" y2="' + Y(lo).toFixed(1) + '"/>';
-  if (P.length > 1) svg += '<path class="res-ch-line' + (draw ? ' draw' : '') + '" pathLength="1" d="' + P.map(function (p, k) { return (k ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + Y(vs[k]).toFixed(1); }).join(' ') + '"/>';
-  P.forEach(function (p, k) {
-    var last = k === P.length - 1;
-    svg += '<circle class="res-ch-dot' + (last ? ' last' : '') + (draw ? ' draw' : '') + '" style="--i:' + Math.min(k, 12) + '" cx="' + X(p.t).toFixed(1) + '" cy="' + Y(vs[k]).toFixed(1) + '" r="' + (last ? 5.5 : 4.5) + '"/>';
+  var line = P.map(function (p, k) { return (k ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + Y(vs[k]).toFixed(1); }).join(' ');
+  var svg = '<svg class="res-plot" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(aria) + '">' +
+    '<defs><linearGradient id="res-ga" x1="0" x2="0" y1="0" y2="1"><stop class="res-g0" offset="0"/><stop class="res-g1" offset="1"/></linearGradient></defs>';
+  [hi, lo].forEach(function (v, i) {
+    if (i && hi === lo) return;
+    var y = Y(v).toFixed(1);
+    svg += '<line class="res-ch-grid" x1="0" x2="' + (W - R + 4) + '" y1="' + y + '" y2="' + y + '"/><text class="res-ch-yv" x="' + W + '" y="' + (+y + 4) + '" text-anchor="end">' + esc(fk(Math.round(v * 10) / 10)) + '</text>';
   });
-  var lab = function (k) {
-    var px = X(P[k].t), py = Y(vs[k]), y = py - 12 < 14 ? py + 22 : py - 12, anc = px < 24 ? 'start' : px > W - 24 ? 'end' : 'middle';
-    return '<text class="res-ch-lab" x="' + (anc === 'start' ? px - 5 : anc === 'end' ? px + 5 : px).toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + anc + '">' + esc(fk(vs[k])) + '</text>';
-  };
-  svg += lab(0);
-  if (P.length > 1) svg += lab(P.length - 1);
-  if (one) svg += '<text class="res-ch-axis" x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(dayMonth(t0)) + '</text>';
-  else svg += '<text class="res-ch-axis" x="0" y="' + (H - 6) + '">' + esc(dayMonth(t0)) + '</text><text class="res-ch-axis" x="' + W + '" y="' + (H - 6) + '" text-anchor="end">' + esc(dayMonth(t1)) + '</text>';
+  if (P.length > 1) {
+    svg += '<path class="res-ch-area' + (draw ? ' draw' : '') + '" d="' + line + ' L' + X(t1).toFixed(1) + ' ' + (H - B) + ' L' + X(t0).toFixed(1) + ' ' + (H - B) + ' Z"/>';
+    svg += '<path class="res-ch-line' + (draw ? ' draw' : '') + '" pathLength="1" d="' + line + '"/>';
+  }
+  P.forEach(function (p, k) {
+    svg += '<circle class="res-ch-dot' + (k === last ? ' on' : '') + (draw ? ' draw' : '') + '" data-k="' + k + '" style="--i:' + Math.min(k, 12) + '" cx="' + X(p.t).toFixed(1) + '" cy="' + Y(vs[k]).toFixed(1) + '" r="4.5"/>';
+  });
+  if (one) svg += '<text class="res-ch-axis" x="' + ((W - R) / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(dayMonth(t0)) + '</text>';
+  else svg += '<text class="res-ch-axis" x="' + L + '" y="' + (H - 6) + '">' + esc(dayMonth(t0)) + '</text><text class="res-ch-axis" x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">' + esc(dayMonth(t1)) + '</text>';
   svg += '</svg>';
-  return s + svg + (note ? '<p class="res-trend">' + resGi(tg) + '<span>' + esc(nb(note)) + '</span></p>' : '') + '</section>';
+  /* the dots as buttons over the plot (44 px targets, never overlapping their neighbours' centres) */
+  var hits = '';
+  if (P.length > 1) P.forEach(function (p, k) {
+    hits += '<button type="button" class="res-hit" data-act="res-pt" data-k="' + k + '" style="left:' + (X(p.t) / W * 100).toFixed(2) + '%;top:' + (Y(vs[k]) / H * 100).toFixed(2) + '%"' +
+      ' aria-label="' + esc(items[k].d + ': ' + items[k].v + (items[k].s ? ', ' + items[k].s : '')) + '"></button>';
+  });
+  return s + '<div class="res-plotw">' + svg + hits + '</div>' + (note ? '<p class="res-trend">' + resGi(tg) + '<span>' + esc(nb(note)) + '</span></p>' : '') + '</section>';
 }
+/* Tap on a dot of the chart: the readout tells that session, the dot lights up. In place, no repaint */
+ACT['res-pt'] = function (b) {
+  var k = +b.dataset.k, it = RES_PT && RES_PT.items[k], c = b.closest('.res-chart'), rv = $('#res-rv'), rs = $('#res-rs');
+  if (!it || !c || !rv || !rs) return;
+  rv.textContent = it.v; rs.textContent = resPtSub(it);
+  Array.prototype.forEach.call(c.querySelectorAll('.res-ch-dot'), function (d) { d.classList.toggle('on', +d.getAttribute('data-k') === k); });
+};
 /* R of "Para N reps": the middle of his range */
 function resRepsR(e) {
   var lo = Math.max(1, Math.round(num(e.min) || 6)), hi = Math.max(lo, Math.round(num(e.max) || lo));
