@@ -7657,9 +7657,9 @@ function resProg(x) {
   RES_PROG[x] = o;
   if (!pts.length) { o.txt = plural(hs.length, 'sesión', 'sesiones'); return o; }
   if (!cnt) pts.forEach(function (p) { if (Math.abs(p.top - pts[0].top) >= 0.005) o.mode = 'kg'; });
-  /* v15: the load moved on a loaded lift: estimated strength (Epley e1 of his strongest set, exIndex px), so 45 x 8 after
+  /* v16: every loaded lift (load moved or not, he asked for one reading everywhere) is read by estimated strength (Epley e1 of his strongest set, exIndex px), so 45 x 8 after
      45 x 7 is a climb and a lighter load with many more reps is not mistaken for one. Assisted lifts keep the assistance */
-  if (o.mode === 'kg' && !f.asis && pts.every(function (p) { return p.e1 > 0 && p.bs && p.bs.kg > 0; })) o.mode = 'e1';
+  if (!cnt && !f.asis && pts.every(function (p) { return p.e1 > 0 && p.bs && p.bs.kg > 0; })) o.mode = 'e1';
   o.series = pts.map(function (p) { return o.mode === 'count' ? p.best : o.mode === 'reps' ? p.at : o.mode === 'e1' ? Math.round(p.e1 * 10) / 10 : p.top; });
   /* best: the hardest load and the most reps at it (count: the most reps); the latest on ties */
   pts.forEach(function (p) {
@@ -8017,7 +8017,7 @@ function resProgress() {
   h += resDayLists();
   var mw = muscleWeek(now);
   h += '<div class="card list res-quiet gap-l">' +
-    resQuiet('prog.calc', 'Cómo se calcula', '<p class="res-qx">Cada fila compara tu primera sesión con la última. Si siempre usaste el mismo peso, cuenta las reps con ese peso. Si el peso cambió, compara tu fuerza estimada: el peso que podrías levantar una vez, calculado con tu mejor serie (por ejemplo, 45 × 8 equivale a unos 57 kg). Así subir peso o hacer más reps cuentan los dos. En las máquinas asistidas cuenta la asistencia.</p>') +
+    resQuiet('prog.calc', 'Cómo se calcula', '<p class="res-qx">Cada fila compara tu primera sesión con la última. Compara tu fuerza estimada: el peso que podrías levantar una vez, calculado con tu mejor serie (por ejemplo, 45 × 8 equivale a unos 57 kg). Así subir peso o hacer más reps cuentan los dos. En las máquinas asistidas cuenta la asistencia, y en los ejercicios sin peso, las reps.</p>') +
     (mw.hidden ? '' : resQuiet('prog.mus', 'Series por semana y músculo', '<div class="res-qx">' + resMuscles(mw) + '</div>')) +
     resQuiet('prog.wk', 'Entrenos por semana', '<div class="res-qx">' + resWeeks(now, cs) + '</div>') + resCardioQuiet(now) + '</div>';
   return h;
