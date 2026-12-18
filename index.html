@@ -985,6 +985,8 @@ html.solid .chrome,html.solid .sheet-panel,html.solid.scrolled .navbar,html.soli
 .w-pvr .row-sub{text-wrap:pretty}
 .w-pvm{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
 .w-pvm .st-w{align-self:center}
+.w-upw{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--ink);white-space:nowrap;align-self:center}
+.w-upw .gi{width:16px;height:16px}
 .w-pvx .w-x{padding:0 16px 14px 80px}
 .w-x>*+*{margin-top:8px}
 .w-x-c{font:500 var(--fs-callout)/var(--lh-callout) var(--font-ui);font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -1865,21 +1867,21 @@ var FB_EX = {
     tip: 'Rodillas estiradas: así crece mucho más el gemelo que con la rodilla doblada.' },
   c_Stiff_Legged_Dumbbell_Deadlift: { n: 'Peso muerto rumano con mancuernas', sets: 3, min: 6, max: 10, rest: 150, inc: 2, img: 'Stiff-Legged_Dumbbell_Deadlift', tp: 'c', rir: 'l',
     tip: 'Cadera atrás y baja hasta el máximo estiramiento de isquios con espalda neutra (suele ser media tibia).' },
-  c_Split_Squat_with_Dumbbells: { n: 'Sentadilla búlgara', sets: 3, min: 8, max: 12, rest: 120, inc: 2, img: 'Split_Squat_with_Dumbbells', tp: 'c', rir: 'l',
+  c_Split_Squat_with_Dumbbells: { n: 'Sentadilla búlgara', sets: 2, min: 8, max: 12, rest: 120, inc: 2, img: 'Split_Squat_with_Dumbbells', tp: 'c', rir: 'l',
     tip: 'Para glúteo: paso largo (como el largo de tu pierna) e inclina el tronco unos 10 a 20° adelante.' },
   c_Low_Cable_Crossover: { n: 'Cruce de poleas de abajo arriba', sets: 2, min: 12, max: 15, rest: 75, inc: 5, img: 'Low_Cable_Crossover', tp: 'i', rir: 'f',
     tip: 'Poleas abajo del todo y un paso adelante: abajo el cable debe llevar los brazos atrás y estirar el pecho.' },
-  c_Butterfly: { n: 'Contractor de pecho (pec deck)', sets: 3, min: 12, max: 15, rest: 75, inc: 5, img: 'Butterfly', tp: 'i', rir: 'f',
+  c_Butterfly: { n: 'Contractor de pecho (pec deck)', sets: 2, min: 12, max: 15, rest: 75, inc: 5, img: 'Butterfly', tp: 'i', rir: 'f',
     tip: 'Asiento para que las asas queden a la altura media del pecho, no de los hombros: así trabaja el pecho y no el hombro.' },
-  c_Hip_Thrust_Light: { n: 'Hip thrust ligero', sets: 3, min: 10, max: 15, rest: 75, inc: 10, img: 'Barbell_Hip_Thrust', tp: 'm', rir: 'f',
+  c_Hip_Thrust_Light: { n: 'Hip thrust ligero', sets: 3, min: 10, max: 15, rest: 75, inc: 10, opt: true, img: 'Barbell_Hip_Thrust', tp: 'm', rir: 'f',
     tip: 'Lleva cada serie a 1 o 2 repeticiones del fallo: con poco peso creces igual si te acercas al fallo.' },
-  c_Face_Pull: { n: 'Face pull', sets: 2, min: 12, max: 20, rest: 60, inc: 5, img: 'Face_Pull', tp: 'i', rir: 'p',
+  c_Face_Pull: { n: 'Face pull', sets: 2, min: 12, max: 20, rest: 60, inc: 5, opt: true, img: 'Face_Pull', tp: 'i', rir: 'p',
     tip: 'Al final gira hacia atrás: puños por detrás de los codos, como saludo de culturista. Ese giro trabaja el manguito.' }
 };
 /* Ajustes a sus ejercicios de siempre: solo se aplica un campo si sigue con el valor de fábrica (EX_DEF); lo que haya
    cambiado él se respeta. null = quitar el campo (opcional) */
 var FB_SET = {
-  hip: { sets: 4, min: 6, max: 10, rest: 150, rir: 'f', tip: 'Pies a la distancia justa para que arriba las espinillas queden verticales (rodilla a unos 90°).' },
+  hip: { sets: 3, min: 6, max: 10, rest: 150, rir: 'f', tip: 'Pies a la distancia justa para que arriba las espinillas queden verticales (rodilla a unos 90°).' },
   prn: { rir: 'p', tip: 'Baja todo lo que puedas sin que la pelvis se despegue del respaldo: esa es tu profundidad.' },
   dom: { rest: 90, rir: 'f', tip: 'Abajo, cuelga con los brazos rectos y deja subir los hombros: ahí se estira el dorsal. No cortes ese tramo.' },
   ppm: { rest: 90, rir: 'f', tip: 'Asiento a la altura en que las asas quedan a la altura media o baja del pecho, no a la de los hombros.' },
@@ -1892,11 +1894,23 @@ var FB_SET = {
   tnc: { rest: 75, opt: null, rir: 'f', tip: 'Baja hasta que las manos pasen por detrás de la nuca y notes estirar el tríceps: es la parte que más cuenta.' },
   abs: { opt: null, rir: 'f', tip: 'Enrolla la columna: acerca costillas a pelvis redondeando la espalda. Si solo doblas la cadera, trabaja el psoas.' }
 };
+/* v18 (18/12/2026): cada día cabe en unos 70 min. Ejercicios en orden de prioridad absoluta (lo primero es lo más
+   importante; con prisa se recorta por el final) y al final los extras (opt), solo si sobra tiempo. dayOrder() adelanta
+   los que se saltó la última vez. V17_DAYS son las listas de la v17, para reconocer lo que haya añadido él */
+var V18_DAYS = {
+  fa: ['hip', 'prn', 'dom', 'c_Incline_Dumbbell_Press', 'c_Seated_Leg_Curl', 'rms', 'c_Cable_Seated_Lateral_Raise', 'tnc'],
+  fb: ['c_Stiff_Legged_Dumbbell_Deadlift', 'c_Split_Squat_with_Dumbbells', 'jal', 'ppm', 'rmp', 'c_Butterfly', 'exq', 'cpm', 'c_Cable_Seated_Lateral_Raise']
+};
+var V18_OPT = { fa: ['cbp', 'abs'], fb: ['c_Face_Pull', 'c_Hip_Thrust_Light'] };
+var V17_DAYS = {
+  fa: ['hip', 'prn', 'c_Incline_Dumbbell_Press', 'dom', 'ppm', 'rms', 'c_Seated_Leg_Curl', 'c_Cable_Seated_Lateral_Raise', 'tnc', 'cbp', 'abs', 'c_Standing_Calf_Raises'],
+  fb: ['c_Stiff_Legged_Dumbbell_Deadlift', 'c_Split_Squat_with_Dumbbells', 'ppm', 'jal', 'c_Butterfly', 'c_Low_Cable_Crossover', 'rmp', 'exq', 'c_Hip_Thrust_Light', 'cpm', 'c_Cable_Seated_Lateral_Raise', 'c_Face_Pull', 'c_Standing_Calf_Raises']
+};
+/* Series: [las de antes, las nuevas]; solo se cambian si siguen con las de antes (si las cambió él, se respetan) */
+var V18_SETS = { hip: [4, 3], c_Split_Squat_with_Dumbbells: [3, 2], c_Butterfly: [3, 2] };
 var FB_DAYS = [
-  { id: 'fa', n: 'Completo A', c: '#9B8CFF', pair: 'fb',
-    ex: ['hip', 'prn', 'c_Incline_Dumbbell_Press', 'dom', 'ppm', 'rms', 'c_Seated_Leg_Curl', 'c_Cable_Seated_Lateral_Raise', 'tnc', 'cbp', 'abs'] },
-  { id: 'fb', n: 'Completo B', c: '#3CC6A8', pair: 'fa',
-    ex: ['c_Stiff_Legged_Dumbbell_Deadlift', 'c_Split_Squat_with_Dumbbells', 'ppm', 'jal', 'c_Butterfly', 'rmp', 'exq', 'c_Hip_Thrust_Light', 'cpm', 'c_Cable_Seated_Lateral_Raise', 'c_Face_Pull'] }
+  { id: 'fa', n: 'Completo A', c: '#9B8CFF', pair: 'fb', ex: V18_DAYS.fa.concat(V18_OPT.fa) },
+  { id: 'fb', n: 'Completo B', c: '#3CC6A8', pair: 'fa', ex: V18_DAYS.fb.concat(V18_OPT.fb) }
 ];
 /* v11: trucos de cada ejercicio (botón Trucos de la ficha), sacados de la investigación de técnica
    (research_notes/Tecnica de cada ejercicio, con sus estudios). Van en el código, no en sus datos: valen para cualquier
@@ -3484,6 +3498,12 @@ function cfWarm(id, W, ctx, m) {
   if (ov != null && Math.round(ov) <= 0) { out.why = 'Sin calentamiento: lo tienes fijado así'; return out; }
   if (!m.asis && (Wk < 3 * m.step - 1e-9 || (m.lo > 0 && Wk - m.lo < 2 * m.step - 1e-9))) { out.why = cfFit('Con ' + fk(Wk) + ' kg no hace falta calentar'); return out; }
   def = CF.wuDef[m.kind] || CF.wuDef.mc;
+  /* v18: con el músculo ya trabajado hoy, nada en aislamiento y, en los compuestos, una suave opcional (solo el primero
+     de cada zona lleva la suya). Un calentamiento fijado en Rutina (ex.wu > 0) se respeta */
+  if (ms.st === 'warm' && !(ov != null && ov > 0)) {
+    if (m.kind === 'is') { out.why = cfFit('Ya caliente (tras ' + String(ms.by).toLowerCase() + '): sin serie suave', 'Ya caliente: sin serie suave'); return out; }
+    hb = null;
+  }
   if (hb && hb.learned && hb.ratio != null) { p = [hb.ratio, hb.reps || def[1]]; src = 'habit'; opt = !hb.does && ms.st === 'warm'; }
   else if (ms.st === 'warm') { p = CF.wuWarm; src = 'warm'; opt = true; }
   else { p = def; src = 'cold'; opt = !!(hb && hb.never); }
@@ -4650,6 +4670,20 @@ function migrate(s) {
     });
     s.v17r = 1; ch = true;
   }
+  /* v18: días de unos 70 min por orden de prioridad, con extras al final (opt). Lo que haya añadido él se queda, antes
+     de los extras. Una sola vez; el historial no se toca */
+  if (!s.v18p && obj(s.ex)) {
+    s.days.forEach(function (d) {
+      if (!obj(d) || !Array.isArray(d.ex) || !V18_DAYS[d.id]) return;
+      var core = V18_DAYS[d.id], ex = V18_OPT[d.id], known = V17_DAYS[d.id].concat(core, ex);
+      core.concat(ex).forEach(function (k) { if (!obj(s.ex[k])) { if (FB_EX[k]) s.ex[k] = clone(FB_EX[k]); else if (EX_DEF[k]) s.ex[k] = clone(EX_DEF[k]); } });
+      var own = d.ex.filter(function (k, i) { return known.indexOf(k) < 0 && d.ex.indexOf(k) === i; });
+      d.ex = core.concat(own, ex).filter(function (k) { return obj(s.ex[k]); });
+      ex.forEach(function (k) { if (obj(s.ex[k])) s.ex[k].opt = true; });
+    });
+    Object.keys(V18_SETS).forEach(function (k) { var e = s.ex[k]; if (obj(e) && num(e.sets) === V18_SETS[k][0]) e.sets = V18_SETS[k][1]; });
+    s.v18p = 1; ch = true;
+  }
   if (!s.nosup) { s.days.forEach(function (d) { if (obj(d) && d.sup) { delete d.sup; } }); s.nosup = 1; ch = true; }
   return ch;
 }
@@ -4744,17 +4778,49 @@ function estMin(d) {
   var sec = 0; (d && d.ex || []).forEach(function (x) { var e = S.ex[x]; if (e && !e.opt) sec += (num(e.sets) || 0) * ((num(e.rest) || 0) + 45); });
   return Math.max(10, Math.round(sec / 300) * 5);
 }
-/* Minutos de un día: mediana de sus 5 últimas sesiones (de 10 a 240 min), si no la estimación de estMin */
-function dayMinutes(dayId) {
-  var ms = [];
-  for (var i = S.sessions.length - 1; i >= 0 && ms.length < 5; i--) {
-    var s = S.sessions[i], m = s && s.day === dayId && s.end && s.start ? (s.end - s.start) / 60000 : 0;
-    if (m >= 10 && m <= 240) ms.push(m);
+/* v18: su ritmo real, minutos por serie guardada (calentamientos incluidos): mediana de sus 8 últimas sesiones de 10 a
+   150 min con 8 series o más; sin ellas, 2,3 */
+function paceMin() {
+  var v = [];
+  for (var i = S.sessions.length - 1; i >= 0 && v.length < 8; i--) {
+    var s = S.sessions[i], m = s && s.end && s.start ? (s.end - s.start) / 60000 : 0, n = sessSets(s);
+    if (m >= 10 && m <= 150 && n >= 8) v.push(m / n);
   }
-  if (!ms.length) { var d = dayById(dayId); return d ? estMin(d) : 45; }
-  ms.sort(function (a, b) { return a - b; });
-  var k = ms.length, med = k % 2 ? ms[(k - 1) / 2] : (ms[k / 2 - 1] + ms[k / 2]) / 2;
-  return Math.max(5, Math.round(med / 5) * 5);
+  if (!v.length) return 2.3;
+  v.sort(function (a, b) { return a - b; });
+  var k = v.length;
+  return Math.min(4, Math.max(1.5, k % 2 ? v[(k - 1) / 2] : (v[k / 2 - 1] + v[k / 2]) / 2));
+}
+/* Minutos de un día entero (sin opcionales): sus series de trabajo, más un calentamiento por zona (pierna, empuje y
+   tirón, unas 3), a su ritmo real. Antes era la mediana de lo que duraron sus sesiones, que engaña si las dejó a medias */
+function dayMinutes(dayId) {
+  var d = dayById(dayId); if (!d) return 45;
+  var n = daySets(d), core = (d.ex || []).filter(function (x) { return S.ex[x] && !S.ex[x].opt; }).length;
+  if (!n) return estMin(d);
+  var w = warmMode() === 'off' ? 0 : Math.min(3, core);
+  return Math.max(10, Math.round((n + w) * paceMin() / 5) * 5);
+}
+/* v18: el orden de un día para hoy. Es el de la rutina (prioridad: lo primero es lo más importante), pero cada ejercicio
+   que se saltó en la última sesión de ese día sube ORD_UP puestos (el doble si se lo saltó en las dos últimas), sin
+   pasar a uno igual de importante que sí hizo. Los opcionales van siempre al final. Si la última sesión de ese día es de
+   hace más de ORD_DAYS días, no se adelanta nada. Devuelve { ex: [ids], up: { id: veces que se lo saltó } } (solo los
+   que de verdad suben) */
+var ORD_UP = 2, ORD_LOOK = 2, ORD_DAYS = 28;
+function sessHas(s, x) { return (s.items || []).some(function (it) { return it && it.ex === x && Array.isArray(it.sets) && it.sets.length > 0; }); }
+function dayOrder(d, now) {
+  var core = [], opt = [], up = {}, ss = [], t = now || Date.now();
+  (d && d.ex || []).forEach(function (x, i) { if (S.ex[x] && d.ex.indexOf(x) === i) (S.ex[x].opt ? opt : core).push(x); });
+  for (var i = S.sessions.length - 1; i >= 0 && ss.length < ORD_LOOK; i--) { var s = S.sessions[i]; if (s && d && s.day === d.id && Array.isArray(s.items)) ss.push(s); }
+  if (ss.length && t - ss[0].start <= ORD_DAYS * 864e5) core.forEach(function (x) {
+    var n = 0;
+    for (var j = 0; j < ss.length && !sessHas(ss[j], x); j++) n++;
+    if (n) up[x] = n;
+  });
+  var sc = core.map(function (x, k) { return { x: x, k: k, s: k - ORD_UP * (up[x] || 0) }; });
+  sc.sort(function (a, b) { return a.s - b.s || ((up[a.x] ? 1 : 0) - (up[b.x] ? 1 : 0)) || a.k - b.k; });
+  var ex = sc.map(function (o) { return o.x; }), mv = {};
+  ex.forEach(function (x, k) { if (up[x] && k < core.indexOf(x)) mv[x] = up[x]; });
+  return { ex: ex.concat(opt), up: mv };
 }
 function catKey(id) { return 'c_' + id.replace(/[^A-Za-z0-9]/g, '_'); }
 /* Añade a S.ex un ejercicio del catálogo (clave c_...) con los valores de su tipo; guarda también ex.tp. No llama a save() */
@@ -6372,7 +6438,7 @@ function wTouchWarm(it) { if (it) delete it.wa; }
 function startDay(id) {
   var d = dayById(id); if (!d) return;
   S.active = { id: uid(), day: id, start: Date.now(), items: [], restEnd: 0, restTot: 0, wv: 1 };
-  d.ex.filter(function (x) { return S.ex[x]; }).forEach(function (x) { S.active.items.push(buildItem(x)); });
+  dayOrder(d).ex.forEach(function (x) { S.active.items.push(buildItem(x)); });
   wReset(); wSave(); unlockAudio();
   location.hash = '#/w/' + wFirstEx();
   setTimeout(function () { if (S.active && !S.active.cardio) wCardioSheet(true); }, 560);   // v11: the cardio warm-up, once the ficha is in
@@ -6533,20 +6599,23 @@ function wHecha(warm) { return warm ? ' hecho' : ' hecha'; }
 function preview(id) {
   var d = dayById(id);
   if (!d) { location.replace('#/'); VIEW.anim = false; return ''; }
-  var going = !!(S.active && S.active.day === d.id), exs = d.ex.filter(function (x) { return S.ex[x]; }), n = daySets(d);
+  var going = !!(S.active && S.active.day === d.id), ord = dayOrder(d), mv = going ? {} : ord.up, n = daySets(d),
+      exs = going ? S.active.items.map(function (it) { return it && it.ex; }).filter(function (x) { return x && S.ex[x]; }) : ord.ex;
   navBack('#/', 'Entrenar');
   var nb0 = Array.isArray(d.sup) && d.sup.length ? wBlocks(exs, function (k) { var r = null; d.sup.forEach(function (g) { if (Array.isArray(g) && g.length === 2) { if (g[0] === k) r = g[1]; else if (g[1] === k) r = g[0]; } }); return r; }).length : 0;
-  var h = pageHead(going ? 'En curso' : '', d.n, { pushed: true, meta: (nb0 && nb0 < exs.length ? plural(nb0, 'bloque', 'bloques') + ' · ' : '') + plural(exs.length, 'ejercicio', 'ejercicios') + ' · ' + plural(n, 'serie', 'series') + ' · ' + dayMinutes(d.id) + ' min' });
+  var h = pageHead(going ? 'En curso' : '', d.n, { pushed: true, meta: (nb0 && nb0 < exs.length ? plural(nb0, 'bloque', 'bloques') + ' · ' : '') + wExCount(exs) + ' · ' + plural(n, 'serie', 'series') + ' · ' + dayMinutes(d.id) + ' min' });
   if (d.pair && exs.length > 4) h += '<div class="card w-how"><p class="w-how-t">' + I.gauge + '<span>Cómo llevarlo</span></p><ul>' +
-    '<li>' + esc(nb('Calienta 5 a 8 min en elíptica o cinta.')) + '</li>' +
-    '<li>' + esc(nb('Por orden: lo primero es lo más importante. Con prisa, recorta por el final.')) + '</li>' +
+    '<li>' + esc(nb('Calienta 5 min suave en elíptica o cinta.')) + '</li>' +
+    '<li>' + esc(nb('Van por orden de importancia: con prisa, recorta por el final. Los Opcional, solo si te sobra tiempo.')) + '</li>' +
+    '<li>' + esc(nb('Adelantado: te lo saltaste la última vez y por eso sube.')) + '</li>' +
+    '<li>' + esc(nb('Serie suave de calentamiento solo en el primero de cada zona.')) + '</li>' +
     (Array.isArray(d.sup) && d.sup.length ? '<li>' + esc(nb('Los bloques con el rótulo Superserie llevan dos ejercicios (a y b): haces una serie de a, una de b, y así hasta acabar. La app te pasa de uno a otro.')) + '</li>' : '') +
-    '<li>' + esc(nb('Cada ejercicio te dice cuánto apretar. En máquinas y poleas, la última serie al fallo; en rumano y búlgara, nunca.')) + '</li>' +
+    '<li>' + esc(nb('En máquinas y poleas, la última serie al fallo; en rumano y búlgara, nunca.')) + '</li>' +
     '<li>' + esc(nb('Al llegar arriba del rango en todas, la app te sube el peso.')) + '</li></ul></div>';
   var sm = {}; (Array.isArray(d.sup) ? d.sup : []).forEach(function (g) { if (Array.isArray(g) && g.length === 2 && S.ex[g[0]] && S.ex[g[1]]) { sm[g[0]] = g[1]; sm[g[1]] = g[0]; } });
   var bl = wBlocks(exs, function (k) { return sm[k] || null; }), anySs = bl.some(function (b) { return b.length > 1; });
   if (!exs.length) h += emptyNote('Este día aún no tiene ejercicios. Añádelos en Rutina.');
-  else if (!anySs) h += '<div class="card list w-pv" role="group" aria-label="' + esc('Plan de ' + d.n) + '">' + exs.map(function (x) { return wPvRow(x); }).join('') + '</div>';
+  else if (!anySs) h += '<div class="card list w-pv" role="group" aria-label="' + esc('Plan de ' + d.n) + '">' + exs.map(function (x) { return wPvRow(x, '', mv[x]); }).join('') + '</div>';
   else h += '<div class="w-blks" style="--dc:' + esc(d.c || 'var(--ink)') + '">' + bl.map(function (b, n) {
     var ss = b.length > 1;
     return '<section class="w-blk' + (ss ? ' is-ss' : '') + '" aria-label="' + esc('Bloque ' + (n + 1) + (ss ? ', superserie' : '')) + '">' + wBlkHead(n + 1, ss) +
@@ -6554,6 +6623,11 @@ function preview(id) {
   }).join('') + '</div>';
   VIEW.bar = btn('primary', going ? 'Continuar' : 'Empezar', { act: 'go', data: { d: d.id } });
   return h;
+}
+/* "9 ejercicios + 2 opcionales" */
+function wExCount(exs) {
+  var o = exs.filter(function (x) { return (S.ex[x] || {}).opt; }).length;
+  return plural(exs.length - o, 'ejercicio', 'ejercicios') + (o ? ' + ' + plural(o, 'opcional', 'opcionales') : '');
 }
 /* v11: bloques de un día. keys: ejercicios en orden; pair(k) devuelve su pareja de superserie o null. Cada bloque es
    [k] o [k, pareja] (la pareja sube junto a su compañero aunque esté más abajo) */
@@ -6578,15 +6652,15 @@ function wBlkL(l) { return '<span class="w-blk-l" aria-hidden="true">' + l + '</
 function wPlanLine(p, x, asis) { return p.work && p.work.length ? wWorkLine(p.work, asis, x) : ''; }
 /* One exercise of the preview: the row (full name, then "↑ Sube" and the plan "52 × 10 · 52 × 8 · 45 × 11", which
    moves whole to a second line when both do not fit) opens its details in place */
-function wPvRow(x, l) {
+function wPvRow(x, l, up) {
   var e = S.ex[x], p = wPlan(x), asis = !!e.asis, k = 'pv.' + x, line = wPlanLine(p, x, asis);
-  var meta = '<span class="w-pvm">' + (e.opt ? '<span>Opcional</span>' : '') + statusWord(planGlyph(p), planWord(p)) + (line ? '<span class="w-pl">' + esc(nb(line)) + '</span>' : '') + '</span>';
+  var meta = '<span class="w-pvm">' + (up ? '<span class="w-upw">' + I.arr + '<span>Adelantado</span></span>' : '') + (e.opt ? '<span>Opcional</span>' : '') + statusWord(planGlyph(p), planWord(p)) + (line ? '<span class="w-pl">' + esc(nb(line)) + '</span>' : '') + '</span>';
   return '<div class="row-w' + (l ? ' has-l' : '') + '"' + (l ? ' data-l="' + esc(l) + '"' : '') + '>' + row({ act: 'disc', data: { k: k }, img: e.img || null, title: e.n || exName(x), subHtml: meta, trail: I.chevD, cls: 'w-pvr',
-    attrs: 'aria-expanded="' + discOpen(k) + '" aria-controls="' + discId(k) + '"' }) + discBody(k, wPvMore(x, e, p, asis), { cls: 'w-pvx' }) + '</div>';
+    attrs: 'aria-expanded="' + discOpen(k) + '" aria-controls="' + discId(k) + '"' }) + discBody(k, wPvMore(x, e, p, asis, up), { cls: 'w-pvx' }) + '</div>';
 }
 /* Behind the tap: the C line, the coach's why, the optional reset, last time, the meter, the coach's notes, Cómo se hace */
-function wPvMore(x, e, p, asis) {
-  var h = '', w = asisTxt(wWhy(p)), alt = wAltOf(p), det;
+function wPvMore(x, e, p, asis, up) {
+  var h = up ? '<p class="w-x-why">' + esc(nb(up > 1 ? 'Adelantado: te lo saltaste las dos últimas veces.' : 'Adelantado: la última vez no lo hiciste.')) + '</p>' : '', w = asisTxt(wWhy(p)), alt = wAltOf(p), det;
   if (p.warm.length) {
     var lw = p.warm[p.warm.length - 1], rs = lw && lw.rest > 0 ? lw.rest : Math.min(num(e.rest) || 90, 120);
     h += '<p class="w-x-c">' + warmLine(p.warm) + esc(NB + '· descanso ' + mmss(rs)) + '</p>';
@@ -7813,7 +7887,7 @@ function resAfter(id) {
 /* One day card: eyebrow, title, a link to the plan (meta line with a chevron over the photos), the coach line (what changes
    today, behind a tap) and its action: Empezar, Continuar (workout in progress) or Ver resumen (done today) */
 function resDayCard(d, now, isNext) {
-  var exs = (d.ex || []).filter(function (x) { return S.ex[x]; }), live = !!(S.active && S.active.day === d.id), l = lastOf(d.id),
+  var exs = dayOrder(d, now).ex, live = !!(S.active && S.active.day === d.id), l = lastOf(d.id),
       done = !live && l && dayDiff(l.start, now) === 0, href = '#/d/' + encodeURIComponent(d.id), eb, meta, h;
   eb = live ? 'En curso' : done ? 'Hecho hoy' : isNext ? 'Siguiente' : l ? cap(ago(l.start)) : 'Aún sin hacer';
   if (live) meta = resLiveTxt(now);
