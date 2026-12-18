@@ -1869,6 +1869,8 @@ var FB_EX = {
     tip: 'Para glúteo: paso largo (como el largo de tu pierna) e inclina el tronco unos 10 a 20° adelante.' },
   c_Low_Cable_Crossover: { n: 'Cruce de poleas de abajo arriba', sets: 2, min: 12, max: 15, rest: 75, inc: 5, img: 'Low_Cable_Crossover', tp: 'i', rir: 'f',
     tip: 'Poleas abajo del todo y un paso adelante: abajo el cable debe llevar los brazos atrás y estirar el pecho.' },
+  c_Butterfly: { n: 'Contractor de pecho (pec deck)', sets: 3, min: 12, max: 15, rest: 75, inc: 5, img: 'Butterfly', tp: 'i', rir: 'f',
+    tip: 'Asiento para que las asas queden a la altura media del pecho, no de los hombros: así trabaja el pecho y no el hombro.' },
   c_Hip_Thrust_Light: { n: 'Hip thrust ligero', sets: 3, min: 10, max: 15, rest: 75, inc: 10, img: 'Barbell_Hip_Thrust', tp: 'm', rir: 'f',
     tip: 'Lleva cada serie a 1 o 2 repeticiones del fallo: con poco peso creces igual si te acercas al fallo.' },
   c_Face_Pull: { n: 'Face pull', sets: 2, min: 12, max: 20, rest: 60, inc: 5, img: 'Face_Pull', tp: 'i', rir: 'p',
@@ -1892,14 +1894,15 @@ var FB_SET = {
 };
 var FB_DAYS = [
   { id: 'fa', n: 'Completo A', c: '#9B8CFF', pair: 'fb',
-    ex: ['hip', 'prn', 'c_Incline_Dumbbell_Press', 'dom', 'ppm', 'rms', 'c_Seated_Leg_Curl', 'c_Cable_Seated_Lateral_Raise', 'tnc', 'cbp', 'c_Standing_Calf_Raises', 'abs'] },
+    ex: ['hip', 'prn', 'c_Incline_Dumbbell_Press', 'dom', 'ppm', 'rms', 'c_Seated_Leg_Curl', 'c_Cable_Seated_Lateral_Raise', 'tnc', 'cbp', 'abs'] },
   { id: 'fb', n: 'Completo B', c: '#3CC6A8', pair: 'fa',
-    ex: ['c_Stiff_Legged_Dumbbell_Deadlift', 'c_Split_Squat_with_Dumbbells', 'ppm', 'jal', 'c_Low_Cable_Crossover', 'rmp', 'exq', 'c_Hip_Thrust_Light', 'cpm', 'c_Cable_Seated_Lateral_Raise', 'c_Standing_Calf_Raises', 'c_Face_Pull'] }
+    ex: ['c_Stiff_Legged_Dumbbell_Deadlift', 'c_Split_Squat_with_Dumbbells', 'ppm', 'jal', 'c_Butterfly', 'rmp', 'exq', 'c_Hip_Thrust_Light', 'cpm', 'c_Cable_Seated_Lateral_Raise', 'c_Face_Pull'] }
 ];
 /* v11: trucos de cada ejercicio (botón Trucos de la ficha), sacados de la investigación de técnica
    (research_notes/Tecnica de cada ejercicio, con sus estudios). Van en el código, no en sus datos: valen para cualquier
    día. Clave: la del ejercicio; si no está, su foto (img), para los del catálogo que añada él */
 var TRUCOS = {
+  c_Butterfly: ['Asiento para que las asas queden a la altura media del pecho, no de los hombros: así trabaja el pecho y no el hombro.', 'Espalda pegada al respaldo, pecho alto y escápulas atrás todo el rato; si los hombros se van adelante, trabaja el deltoides.', 'Codos un poco doblados y fijos: el movimiento sale del hombro, como abrazando un árbol.', 'Abre despacio, en 2 s, hasta notar estirar el pecho; si molesta el hombro derecho, abre un poco menos.', 'No hace falta chocar las asas delante: la parte abierta, la del estiramiento, es la que más cuenta.'],
   hip: ['Pies a la distancia justa para que arriba las espinillas queden verticales (rodilla a unos 90°).', 'Baja del todo, hasta casi tocar el asiento, sin rebotar: el glúteo trabaja más estirado.', 'Arriba, cadera extendida con costillas abajo y barbilla metida; no arquees la lumbar.', 'Empuja con talón y medio pie y abre un poco las rodillas hacia fuera.', 'Pausa de 1 s arriba y bajada de 2 s; si la lumbar manda, baja peso.'],
   c_Hip_Thrust_Light: ['Lleva cada serie a 1 o 2 repeticiones del fallo: con poco peso creces igual si te acercas al fallo.', 'Mismo ajuste de pies que en el pesado: espinillas verticales arriba.', 'Bajada lenta de 2 a 3 s hasta abajo del todo y sube sin rebote.', 'Pausa de 1 a 2 s arriba apretando glúteo, sin hiperextender la lumbar.', 'Si al final ya no subes entero, sigue con medias repeticiones en la mitad baja.'],
   prn: ['Baja todo lo que puedas sin que la pelvis se despegue del respaldo: esa es tu profundidad.', 'Para glúteo, pies algo más altos y abiertos; para cuádriceps, pies más bajos.', 'Lumbar y glúteo pegados al respaldo siempre; si la pelvis rueda, acorta el rango.', 'Arriba estira casi del todo sin bloquear de golpe; la rodilla nunca se va hacia atrás.', 'Rodillas en línea con los pies, sin irse hacia dentro, y empuja con todo el pie.'],
@@ -1963,6 +1966,7 @@ var VIDS = {
   c_Split_Squat_with_Dumbbells: { id: 'khS1SGoNzm0', ph: 'hq2' },
   jal: { id: 'IgzxdPVZmyw' },
   c_Low_Cable_Crossover: { id: 'M6Dl4D_78rg' },
+  c_Butterfly: { id: 'a9vQ_hwIksU', v: 1 },
   rmp: { id: '8QuMq1GMMng', v: 1 },
   exq: { id: 'iQ92TuvBqRo', v: 1 },
   cpm: { id: 'U1iY5dCxggg' },
@@ -1980,6 +1984,7 @@ var VIDS_IMG = {
   'Barbell_Hip_Thrust': VIDS.hip,
   'Leg_Press': VIDS.prn,
   'Incline_Dumbbell_Press': VIDS.c_Incline_Dumbbell_Press,
+  'Butterfly': VIDS.c_Butterfly,
   'Pullups': VIDS.dom,
   'Leverage_Chest_Press': VIDS.ppm,
   'Leverage_Iso_Row': VIDS.rms,
@@ -4631,6 +4636,20 @@ function migrate(s) {
   }
   /* v14: fuera las superseries (en su gimnasio las máquinas están lejos). Se quitan una sola vez; el código las sigue
      entendiendo si algún día se vuelven a poner en un día (day.sup) */
+  /* v17: Carlos no quiere el cruce de poleas (dos poleas a la vez) ni los gemelos. En Completo B el cruce pasa a ser el
+     contractor de pecho en su mismo sitio, y los gemelos salen de los dos días. Una sola vez; sus historiales se conservan */
+  if (!s.v17r && obj(s.ex)) {
+    s.days.forEach(function (d) {
+      if (!obj(d) || !Array.isArray(d.ex) || (d.id !== 'fa' && d.id !== 'fb')) return;
+      var i = d.ex.indexOf('c_Low_Cable_Crossover');
+      if (d.id === 'fb' && i >= 0) {
+        if (d.ex.indexOf('c_Butterfly') < 0) d.ex[i] = 'c_Butterfly'; else d.ex.splice(i, 1);
+        if (!obj(s.ex.c_Butterfly)) s.ex.c_Butterfly = clone(FB_EX.c_Butterfly);
+      }
+      d.ex = d.ex.filter(function (k) { return k !== 'c_Standing_Calf_Raises'; });
+    });
+    s.v17r = 1; ch = true;
+  }
   if (!s.nosup) { s.days.forEach(function (d) { if (obj(d) && d.sup) { delete d.sup; } }); s.nosup = 1; ch = true; }
   return ch;
 }

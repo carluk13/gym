@@ -1,5 +1,5 @@
 // Gym · service worker
-var VERSION = '202612171114-7cf1d044';
+var VERSION = '202612181930-9682394d';
 var CORE = 'gym-core-' + VERSION;
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 // Sprites de fotos (build.py pone la lista). Se precargan para que salgan sin cobertura; si fallan, el service worker se instala igual.
