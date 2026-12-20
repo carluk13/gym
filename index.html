@@ -1536,7 +1536,7 @@ body.w-seq .wk-meter i{transition-delay:150ms}
 .res-pr-t{font:600 var(--fs-head)/var(--lh-head) var(--font-ui);color:var(--ink);text-wrap:balance}
 .res-pr-f{display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 7px;border-radius:999px;background:var(--fill);font:600 var(--fs-callout)/22px var(--font-ui);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
 .g-up .res-pr-f{background:var(--mark-bg);color:var(--mark)}
-.g-first .res-pr-f{background:none;padding:3px 0;color:var(--ink-2);font-weight:500}
+.g-first .res-pr-f,.g-back .res-pr-f,.g-old .res-pr-f{background:none;padding:3px 0;color:var(--ink-2);font-weight:500}
 .res-pr-f .gi{width:16px;height:16px;vertical-align:0}
 .res-spark{display:block;flex:none;width:84px;height:24px;overflow:visible}
 .res-spark polyline{fill:none;stroke:var(--ink-2);stroke-opacity:.75;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
@@ -7767,11 +7767,22 @@ function resProg(x) {
     o.g = 'first'; o.txt = plural(hs.length, 'sesión', 'sesiones'); o.sub = resSetShort(f, z, cnt);
     return o;
   }
+  /* v19: a last session after a long break is the coach's own "vuelta suave" (less load on purpose): it is not a drop */
+  var gap = Math.round(dayDiff(pts[pts.length - 2].t, z.t)), brk = typeof CF === 'object' && CF.brk ? CF.brk[0] : 28;
+  if (gap >= brk) {
+    o.g = 'back'; o.txt = 'Vuelta'; o.sub = 'tras ' + gap + NB + 'días, ' + resSetShort(f, z, cnt);
+    return resOld(x, o);
+  }
   if (o.mode === 'e1') {
-    d = (z.e1 / a.e1 - 1) * 100;
+    /* v19: robust ends, so one odd session does not decide the row: the start is the median of the first sessions (up to
+       3) and now is the best of the last 2. Both windows never overlap */
+    var kb = Math.max(1, Math.min(3, pts.length - 2)), kc = Math.min(2, pts.length - 1), B = pts.slice(0, kb).map(function (p) { return p.e1; }).sort(function (u, v) { return u - v; }),
+        C = pts.slice(pts.length - kc), base = kb % 2 ? B[(kb - 1) / 2] : (B[kb / 2 - 1] + B[kb / 2]) / 2, cur = C[0];
+    C.forEach(function (p) { if (p.e1 > cur.e1) cur = p; });
+    d = (cur.e1 / base - 1) * 100;
     o.g = d >= 1 ? 'up' : d <= -1 ? 'down' : 'hold';
     o.txt = o.g === 'hold' ? 'Igual' : resSign(Math.round(d)) + NB + '%';
-    o.sub = setTxt(z.bs.kg, z.bs.reps, false);
+    o.sub = setTxt(cur.bs.kg, cur.bs.reps, false);
   } else if (cnt || Math.abs(z.top - a.top) < 0.005) {
     d = cnt ? z.best - a.best : z.at - a.at;
     u = f.secs ? NB + 's' : NB + (Math.abs(d) === 1 ? 'rep' : 'reps');
@@ -7784,6 +7795,13 @@ function resProg(x) {
     o.txt = f.asis ? fk(Math.abs(d)) + NB + 'kg ' + (d < 0 ? 'menos' : 'más') : resSign(d) + NB + 'kg';
     o.sub = f.asis ? 'con ' + kgTxt(z.top, true) : resSetShort(f, z, false);
   }
+  return resOld(x, o);
+}
+/* v19: with paired days (Completo A and B), an exercise in none of them belongs to the old routine: its row says so and
+   it does not count in Suben, Igual and Bajan */
+function resOld(x, o) {
+  var pd = liveDays().filter(function (d) { return !!d.pair; });
+  if (pd.length && o.g !== 'first' && !pd.some(function (d) { return (d.ex || []).indexOf(x) >= 0; })) { o.g = 'old'; o.txt = 'Rutina anterior'; }
   return o;
 }
 /* One session's mark as a short value: "61,3 × 10", "con 5 kg de asistencia", "15 reps", "58 s" */
@@ -8110,7 +8128,7 @@ function resProgress() {
   h += resDayLists();
   var mw = muscleWeek(now);
   h += '<div class="card list res-quiet gap-l">' +
-    resQuiet('prog.calc', 'Cómo se calcula', '<p class="res-qx">Cada fila compara tu primera sesión con la última. Compara tu fuerza estimada: el peso que podrías levantar una vez, calculado con tu mejor serie (por ejemplo, 45 × 8 equivale a unos 57 kg). Así subir peso o hacer más reps cuentan los dos. En las máquinas asistidas cuenta la asistencia, y en los ejercicios sin peso, las reps.</p>') +
+    resQuiet('prog.calc', 'Cómo se calcula', '<p class="res-qx">Cada fila compara cómo empezaste con cómo estás ahora, con tu fuerza estimada: el peso que podrías levantar una vez, calculado con tu mejor serie (por ejemplo, 45 × 8 equivale a unos 57 kg). Así subir peso o hacer más reps cuentan los dos. Para que un día raro no lo decida, el principio es la media de tus primeras sesiones y el ahora, la mejor de las dos últimas. Si vuelves tras un mes sin hacerlo, sale Vuelta y no cuenta como bajada: es el peso suave que te pide la app. Los ejercicios que ya no están en tu rutina salen como Rutina anterior y tampoco cuentan. En las máquinas asistidas cuenta la asistencia, y en los ejercicios sin peso, las reps.</p>') +
     (mw.hidden ? '' : resQuiet('prog.mus', 'Series por semana y músculo', '<div class="res-qx">' + resMuscles(mw) + '</div>')) +
     resQuiet('prog.wk', 'Entrenos por semana', '<div class="res-qx">' + resWeeks(now, cs) + '</div>') + resCardioQuiet(now) + '</div>';
   return h;
@@ -8180,10 +8198,10 @@ function resDayLists() {
 /* A row of Progreso: title and the figure (glyph and the change) on line 1, the sparkline and what the figure is about on
    line 2. Pushes the detail */
 function resProw(x, title) {
-  var o = resProg(x), w = { up: 'sube', down: 'baja', hold: 'igual', first: '' }[o.g] || '';
+  var o = resProg(x), w = { up: 'sube', down: 'baja', hold: 'igual', first: '' }[o.g] || '', gk = o.g === 'old' ? 'first' : o.g;
   return '<a class="res-prow row-tap g-' + o.g + '" href="#/e/' + encodeURIComponent(x) + '">' +
     '<span class="res-pl"><span class="res-pr-t">' + esc(title) + '</span>' + (o.series.length > 1 ? resSpark(o.series.slice(-10), o.g) : '') + '</span>' +
-    '<span class="res-pf"><span class="res-pr-f">' + resGi(o.g) + '<span>' + esc(nb(o.txt)) + '</span></span>' +
+    '<span class="res-pf"><span class="res-pr-f">' + resGi(gk) + '<span>' + esc(nb(o.txt)) + '</span></span>' +
     '<span class="res-pr-s">' + esc(nb(o.sub)) + (w && o.g !== 'hold' ? '<span class="sr">, ' + w + '</span>' : '') + '</span></span></a>';
 }
 /* "Series por semana y músculo" from muscleWeek: direct then hatched indirect, ticks at 4, 10 and 20, the band as a word */
